@@ -1,0 +1,20 @@
+name: Ícone de época (Natal / Ano Novo)
+on:
+  schedule:
+    - cron: '5 3 * 12,1 *'   # todo dia às 00:05 de Brasília em dezembro e janeiro
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  troca:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/season.py
+      - run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "pablosousathe-dot"
+            git config user.email "pablosousathe@gmail.com"
+            git commit -am "Ícone de época atualizado"
+            git push
+          fi
