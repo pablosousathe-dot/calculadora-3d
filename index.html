@@ -681,7 +681,7 @@ body.ic-anim #gNav button .ic2 *,body.ic-anim .msub .ic2 *{animation:none!import
 <div class="chooser" id="chooser">
   <div class="in">
     <div class="lc lc2"><span class="lcl" data-notr>🌐 Idioma / Language</span><select data-notr id="langSel2" aria-label="Idioma"></select><select data-notr id="curSel2" aria-label="Moeda"></select></div>
-    <div class="logo" style="margin:0 auto;width:56px;height:56px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="brandmark" aria-label="Lucra3D"><defs><linearGradient id="bgm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a2a"/><stop offset="1" stop-color="#f25c05"/></linearGradient><linearGradient id="tpm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe9d6"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bgm1)"/><!-- bico --><path d="M206 70h100v34l-24 30h-52l-24-30z" fill="#1b1f2a"/><rect x="221" y="54" width="70" height="22" rx="6" fill="#1b1f2a"/><path d="M246 134h20l-10 18z" fill="#1b1f2a"/><!-- fio quente --><path d="M256 152v26" stroke="#ffd166" stroke-width="10" stroke-linecap="round"/><!-- cubo isométrico --><path d="M256 186l132 70-132 70-132-70z" fill="url(#tpm1)"/><path d="M124 256l132 70v134l-132-70z" fill="#fff" fill-opacity=".86"/><path d="M388 256l-132 70v134l132-70z" fill="#fff" fill-opacity=".62"/><!-- camadas --><g stroke="#f25c05" stroke-width="7" stroke-linecap="round" opacity=".55"><path d="M136 296l120 64M136 330l120 64M136 364l120 64"/><path d="M376 296l-120 64M376 330l-120 64M376 364l-120 64"/></g><!-- moeda --><circle cx="392" cy="398" r="62" fill="#1b1f2a"/><circle cx="392" cy="398" r="50" fill="none" stroke="#ffd166" stroke-width="6"/><text x="392" y="422" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="68" fill="#ffd166">$</text></svg></div>
+    <div class="logo" style="margin:0 auto;width:56px;height:56px"><img class="brandmark" src="icon-192.png" alt="Lucra3D" style="width:100%;height:100%;border-radius:11px;display:block"></div>
     <h1 data-notr>Lucra<span class="b3d">3D</span></h1>
     <p class="sub">Que tipo de impressora você vai usar?</p>
     <div class="choices">
@@ -697,7 +697,7 @@ body.ic-anim #gNav button .ic2 *,body.ic-anim .msub .ic2 *{animation:none!import
 <div class="upd aviso" id="avisoBar" role="status"><div class="tx" id="avisoTx"></div><div class="bt"><a id="avisoLink" href="#" target="_blank" rel="noopener" style="display:none">Saiba mais</a><button type="button" class="x" id="avisoX" aria-label="Fechar">✕</button></div></div>
 <div class="wrap">
 <header>
-  <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="brandmark" aria-label="Lucra3D"><defs><linearGradient id="bgm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a2a"/><stop offset="1" stop-color="#f25c05"/></linearGradient><linearGradient id="tpm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe9d6"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bgm2)"/><!-- bico --><path d="M206 70h100v34l-24 30h-52l-24-30z" fill="#1b1f2a"/><rect x="221" y="54" width="70" height="22" rx="6" fill="#1b1f2a"/><path d="M246 134h20l-10 18z" fill="#1b1f2a"/><!-- fio quente --><path d="M256 152v26" stroke="#ffd166" stroke-width="10" stroke-linecap="round"/><!-- cubo isométrico --><path d="M256 186l132 70-132 70-132-70z" fill="url(#tpm2)"/><path d="M124 256l132 70v134l-132-70z" fill="#fff" fill-opacity=".86"/><path d="M388 256l-132 70v134l132-70z" fill="#fff" fill-opacity=".62"/><!-- camadas --><g stroke="#f25c05" stroke-width="7" stroke-linecap="round" opacity=".55"><path d="M136 296l120 64M136 330l120 64M136 364l120 64"/><path d="M376 296l-120 64M376 330l-120 64M376 364l-120 64"/></g><!-- moeda --><circle cx="392" cy="398" r="62" fill="#1b1f2a"/><circle cx="392" cy="398" r="50" fill="none" stroke="#ffd166" stroke-width="6"/><text x="392" y="422" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="68" fill="#ffd166">$</text></svg></div>
+  <div class="logo"><img class="brandmark" src="icon-192.png" alt="Lucra3D" style="width:100%;height:100%;border-radius:11px;display:block"></div>
   <div style="flex:1"><h1 data-notr>Lucra<span class="b3d">3D</span></h1><p>Custo real, preço de venda e lucro — grátis</p></div>
   <div class="lc"><select data-notr id="langSel" aria-label="Idioma"></select><select data-notr id="curSel" aria-label="Moeda"></select></div>
 </header>
@@ -2258,6 +2258,32 @@ html.ss-ano body::after{background:radial-gradient(1000px 460px at 50% -10%,rgba
 
 @media (max-width:700px){#ssSanta{top:24px;width:330px;height:108px}#ssSanta svg{width:330px;height:108px}}
 @media (prefers-reduced-motion:reduce){.ssLights i{animation:none}#ssSanta{display:none}}
+/* v2 dos temas: Natal com cara de Natal, Ano Novo em fundo branco */
+html.ss-natal{--bg:#0b2a1b!important;--card:#123524!important;--card2:#0f2e1f!important;--line:rgba(255,255,255,.10)!important;--txt:#f3efe9!important;--mut:#a9c2b3!important;--in:#0c281a!important;--chip:#1a4430!important}
+html.ss-natal body{background:linear-gradient(180deg,#0f3a26 0%,#0b2a1b 55%,#082016 100%) fixed!important;color:var(--txt)}
+html.ss-natal body:not(.apar-own)::before{background:#fff!important;opacity:.045!important}
+html.ss-natal body::after{background:radial-gradient(900px 460px at 0% 0%,rgba(214,40,40,.22),transparent 70%),radial-gradient(900px 460px at 100% 0%,rgba(245,196,81,.10),transparent 70%)!important}
+html.ss-natal .card{box-shadow:0 10px 30px rgba(0,0,0,.3);border-color:rgba(214,40,40,.28)}
+html.ss-natal input,html.ss-natal select,html.ss-natal textarea{color:var(--txt);background-color:var(--in);border-color:rgba(255,255,255,.14)}
+html.ss-natal option{background:#123524;color:#f3efe9}
+#ssBar.natal{background:repeating-linear-gradient(135deg,#c1121f 0 16px,#a4161a 16px 32px)!important;border:2px solid #f5c451}
+.ssLights{height:30px}
+.ssLights::before{top:0!important;height:9px!important;background:linear-gradient(180deg,#1f6b37,#14532a)!important;border-bottom:2px dashed #2a9d4f;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.ssLights i{margin-top:10px!important}
+html.ss-ano{--bg:#ffffff!important;--acc:#c9981a!important;--acc2:#8b5cf6!important}
+html.ss-ano body{background:radial-gradient(1000px 420px at 50% -10%,rgba(232,181,60,.16),transparent 70%),#fff fixed!important}
+html.ss-ano body::after{background:radial-gradient(900px 400px at 100% 100%,rgba(139,92,246,.07),transparent 70%)!important}
+html.ss-ano .card{box-shadow:0 8px 26px rgba(120,90,10,.08)}
+html.ss-ano #ssFx{z-index:0!important}html.ss-ano .wrap{position:relative;z-index:1}
+#ssToast{position:fixed;right:14px;bottom:14px;width:118px;height:118px;pointer-events:none;z-index:2147479600}
+#ssToast .gl{transform-box:fill-box;transform-origin:50% 100%;animation:ssCl 2.4s ease-in-out infinite}
+#ssToast .gL{--r:10deg}#ssToast .gR{--r:-10deg}
+@keyframes ssCl{0%,55%,100%{transform:rotate(0)}72%{transform:rotate(var(--r))}}
+#ssToast .spk{transform-box:fill-box;transform-origin:center;animation:ssSp 2.4s ease-out infinite}
+@keyframes ssSp{0%,58%{opacity:0;transform:scale(.4)}72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+#ssToast .bub{animation:ssBub 2.4s ease-in infinite}@keyframes ssBub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-14px);opacity:0}}
+@media (max-width:700px){#ssToast{width:74px;height:74px;right:8px;bottom:8px}}
+@media (prefers-reduced-motion:reduce){#ssToast .gl,#ssToast .spk,#ssToast .bub{animation:none}}
 </style>
 <script>
 (()=>{try{
@@ -2287,11 +2313,12 @@ html.ss-ano body::after{background:radial-gradient(1000px 460px at 50% -10%,rgba
     if(s==='ano')setInterval(()=>{const t=b.querySelector('.t');if(t)t.innerHTML=txtAno();},30000);
     b.querySelector('.x').onclick=()=>{try{localStorage.setItem(key,'1');}catch(e){}stop();pill(false);};
     if(s==='natal'){const L=document.createElement('div');L.className='ssLights';L.innerHTML='<i></i>'.repeat(Math.max(12,Math.round(innerWidth/38)));document.body.appendChild(L);}
+    if(s==='ano'){const T=document.createElement('div');T.id='ssToast';T.innerHTML=`<svg viewBox="0 0 120 120" width="100%" height="100%" role="img" aria-label="Taças de champanhe brindando"><g class="gl gL"><path d="M38 20h20l-2 34a8 8 0 0 1-16 0z" fill="rgba(255,236,170,.45)" stroke="#b8860b" stroke-width="2.2"/><path d="M39.4 34h17.2l-1.2 20a7 7 0 0 1-14 0z" fill="#f2c94c"/><circle class="bub" cx="46" cy="46" r="1.6" fill="#fff"/><circle class="bub" cx="50" cy="40" r="1.2" fill="#fff" style="animation-delay:.8s"/><path d="M48 62v30M38 94h20" stroke="#b8860b" stroke-width="2.8" stroke-linecap="round"/></g><g class="gl gR"><path d="M62 20h20l-2 34a8 8 0 0 1-16 0z" fill="rgba(255,236,170,.45)" stroke="#b8860b" stroke-width="2.2"/><path d="M63.4 34h17.2l-1.2 20a7 7 0 0 1-14 0z" fill="#f2c94c"/><circle class="bub" cx="70" cy="44" r="1.4" fill="#fff" style="animation-delay:.4s"/><circle class="bub" cx="74" cy="38" r="1.1" fill="#fff" style="animation-delay:1.2s"/><path d="M72 62v30M62 94h20" stroke="#b8860b" stroke-width="2.8" stroke-linecap="round"/></g><g class="spk" fill="#e8b53c"><path d="M60 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M44 8l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/><path d="M78 8l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></g></svg>`;document.body.appendChild(T);}
     if(reduce)return;
     if(s==='natal')santa();
     fx();
   }
-  function stop(){document.documentElement.classList.remove('ss-'+s);['ssBar','ssFx','ssSanta'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});document.querySelectorAll('.ssLights,.ssLogo').forEach(e=>e.remove());
+  function stop(){document.documentElement.classList.remove('ss-'+s);['ssBar','ssFx','ssSanta','ssToast'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});document.querySelectorAll('.ssLights,.ssLogo').forEach(e=>e.remove());
     document.querySelectorAll('[data-ss-hid]').forEach(e=>{e.style.display='';delete e.dataset.ssHid;});document.querySelectorAll('link[data-ss-old]').forEach(l=>l.setAttribute('href',l.dataset.ssOld));clearInterval(window.__ssT);}
   /* Papai Noel passando no trenó (de vez em quando) */
   function santa(){const S=document.createElement('div');S.id='ssSanta';S.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -42 620 202" width="560" height="182">
@@ -2426,14 +2453,15 @@ html.ss-ano body::after{background:radial-gradient(1000px 460px at 50% -10%,rgba
   /* neve (Natal) ou fogos e confete dourado (Ano Novo) — leve e não atrapalha os cliques */
   function fx(){const c=document.createElement('canvas');c.id='ssFx';document.body.appendChild(c);const x=c.getContext('2d');
     let W,H;const rs=()=>{const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(r,0,0,r,0,0);};rs();addEventListener('resize',rs);
-    const P=[],B=[],N=Math.round(Math.min(70,W/18)),cols=['#ffd700','#fff3b0','#ff6ec7','#7ad7ff','#ffffff','#ff4d5e'];
+    const P=[],B=[],R=[],N=Math.round(Math.min(70,W/18)),cols=s==='ano'?['#e8b53c','#ff4fa3','#3b82f6','#9b5cff','#16a34a','#ff7a1a']:['#ffd700','#fff3b0','#ff6ec7','#7ad7ff','#ffffff','#ff4d5e'];
     for(let i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:s==='natal'?1+Math.random()*2.6:1+Math.random()*2,v:.3+Math.random()*.9,w:Math.random()*6.28,c:cols[i%6],t:Math.random()*6.28});
     let last=0,nextB=0;(function f(ts){if(!document.getElementById('ssFx'))return;requestAnimationFrame(f);if(document.hidden||ts-last<33)return;last=ts;x.clearRect(0,0,W,H);
       for(const p of P){p.y+=p.v;p.w+=.02;p.x+=Math.sin(p.w)*.4;if(p.y>H+5){p.y=-5;p.x=Math.random()*W;}
         if(s==='natal'){x.globalAlpha=.75;x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,p.r,0,6.28);x.fill();}
-        else{p.t+=.08;x.globalAlpha=.4+.4*Math.sin(p.t);x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.w);x.fillRect(-p.r,-p.r*2,p.r*2,p.r*4);x.restore();}}
-      if(s==='ano'){if(ts>nextB){nextB=ts+1400+Math.random()*1800;const bx=W*(.1+Math.random()*.8),by=H*(.12+Math.random()*.3),cc=cols[Math.floor(Math.random()*6)];for(let i=0;i<46;i++){const a=i/46*6.28,sp=1.5+Math.random()*2.2;B.push({x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,c:cc});}}
-        for(let i=B.length-1;i>=0;i--){const q=B[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.03;q.vx*=.985;q.vy*=.985;q.l-=.014;if(q.l<=0){B.splice(i,1);continue;}x.globalAlpha=q.l*.8;x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,1.8,0,6.28);x.fill();}}
+        else{p.t+=.08;x.globalAlpha=.55+.35*Math.sin(p.t);x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.w);x.fillRect(-p.r,-p.r*2,p.r*2,p.r*4);x.restore();}}
+      if(s==='ano'){if(ts>nextB){nextB=ts+900+Math.random()*1200;const bx=W*(.08+Math.random()*.84),by=H*(.1+Math.random()*.32);R.push({x:bx,y:H+10,ty:by,c:cols[Math.floor(Math.random()*6)],c2:cols[Math.floor(Math.random()*6)]});}
+        for(let i=R.length-1;i>=0;i--){const k=R[i];k.y-=Math.max(5,(k.y-k.ty)*.06);x.globalAlpha=.9;x.strokeStyle=k.c;x.lineWidth=2;x.beginPath();x.moveTo(k.x,k.y);x.lineTo(k.x,k.y+16);x.stroke();if(k.y<=k.ty+2){R.splice(i,1);const n=56;for(let j=0;j<n;j++){const a=j/n*6.28,sp=2.6+Math.random()*3.4;B.push({x:k.x,y:k.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,c:j%2?k.c:k.c2});}}}
+        for(let i=B.length-1;i>=0;i--){const q=B[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.03;q.vx*=.975;q.vy*=.975;q.l-=.011;if(q.l<=0){B.splice(i,1);continue;}x.globalAlpha=Math.min(1,q.l*1.1);x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,2.3,0,6.28);x.fill();}}
     })(0);}
   const start=()=>off?pill(false):go();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
