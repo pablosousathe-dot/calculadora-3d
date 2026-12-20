@@ -1,5 +1,9 @@
 {
   "version": "1.5.7",
   "notas": "Fundo novo com ícones 3D (estilo WhatsApp) para todos. No Completo, dá para trocar em Personalizar.",
-  "aviso": null
+  "aviso": {
+    "id": "natal-2026-v2",
+    "titulo": "🎄 Novidades no Lucra3D!",
+    "texto": "Tema de Natal novo, Ano Novo com fogos a partir do dia 26 e ícone novo do app. Se ainda não apareceu, feche e abra o app de novo."
+  }
 }
