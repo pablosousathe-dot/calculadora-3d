@@ -768,6 +768,16 @@ body.ic-anim #gNav button .ic2 *,body.ic-anim .msub .ic2 *{animation:none!import
     <button type="button" class="btn sec addfil" id="addFil">➕ Vai usar mais de 1 filamento ou cor? Adicionar filamento aqui</button>
     <div class="hint">Peso do fatiador, com suportes. Usou várias cores ou marcas? Adicione uma linha para cada uma: o fatiador mostra o peso de cada filamento.</div>
     <div class="filtot" id="filTot"></div>
+    <div id="purBox" class="purbox" hidden>
+      <div class="purhd">🎨 <b>Multicolor: desperdício de troca de cor</b></div>
+      <div class="row3 purrow">
+        <div><label for="purN">Trocas de cor</label><input id="purN" inputmode="numeric" placeholder="ex.: 120"></div>
+        <div><label for="purG">Purga por troca (g)</label><input id="purG" inputmode="decimal" placeholder="0,6"></div>
+        <div><label for="torG">Torre de limpeza (g)</label><input id="torG" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="hint">O fatiador mostra as trocas de cor (“filament changes”) e o peso da torre. Com 1 bico e caixa de filamentos (AMS, CFS, ACE) a purga fica perto de 0,5 a 1 g por troca; com vários cabeçotes (Snapmaker U1, Creator 5, H2D) cai para perto de 0,1 g.</div>
+      <div class="purres" id="purRes"></div>
+    </div>
     <label>Tempo de impressão</label>
     <div class="row3">
       <div class="tp" data-id="d" data-max="30" data-val="1" data-unit="dias"></div>
@@ -1038,6 +1048,10 @@ body.ic-anim #gNav button .ic2 *,body.ic-anim .msub .ic2 *{animation:none!import
         <tr><td>Embalagem, marketplaces, impostos e custos do negócio</td><td>✅</td><td>✅</td></tr>
         <tr><td>Orçamento para o cliente (com prazo e validade)</td><td>✅</td><td>✅</td></tr>
         <tr><td>Lote: custo real por unidade e preço para cliente final (chaveiros, brindes…)</td><td>✅</td><td>✅</td></tr>
+        <tr><td>🎨 Multicolor: purga e torre no custo</td><td>✅</td><td>✅</td></tr>
+        <tr><td>♿ Acessibilidade: modo daltônico, alto contraste, texto maior e menos animação</td><td>✅</td><td>✅</td></tr>
+        <tr><td>🧰 Ferramentas: escala, mix de tintas e problemas de impressão</td><td>✅</td><td>✅</td></tr>
+        <tr><td>📐 Orçamento prévio pelo arquivo (STL/3MF/OBJ): gramas, tempo e preço sem fatiador</td><td>3 por mês</td><td>✅ Ilimitado</td></tr>
         <tr><td>📸 Ler print do fatiador: preenche cores, gramas, preço e tempo sozinho</td><td>🔒</td><td>✅</td></tr>
         <tr><td>💸 PIX automático: orçamento e pedido já saem com QR Code e “copia e cola” com o valor certo (e link do cartão)</td><td>🔒</td><td>✅</td></tr>
         <tr><td>🔑 Lote completo: várias impressoras, acessórios pelo valor do pacote e preço para revenda, parceria e fornecedor</td><td>🔒</td><td>✅</td></tr>
@@ -1539,6 +1553,13 @@ function calcFdm(){
   let gT=0,mat=0;st.fils.forEach(f=>{const g=nz(f.g),pr=nz(f.p);gT+=g;mat+=pr/1000*g;});
   st.peso=String(gT);st.fil=st.fils[0]?st.fils[0].p:'';
   $('filTot').innerHTML=`<span>${T('Peso total')}: <b>${gT.toLocaleString(LOC,{maximumFractionDigits:1})} g</b></span><span>${T('Material')}: <b>${brl(mat)}</b></span>`;
+  /* purga e torre (multicolor) */
+  {const pb=$('purBox');const multi=st.fils.length>1;if(pb){pb.hidden=!multi;}
+   ['purN','purG','torG'].forEach(k=>{const el=$(k);if(el){if(el.dataset.ok!=='1'){el.dataset.ok='1';el.value=st[k]!=null?st[k]:'';el.addEventListener('input',()=>{st[k]=el.value;calc();});}st[k]=el.value;}});
+   let wg=0,wv=0;if(multi){const n=Math.max(0,nz(st.purN)),pg=st.purG!==''&&st.purG!=null?Math.max(0,nz(st.purG)):0.6,tg=Math.max(0,nz(st.torG));wg=n*pg+tg;const pm=gT>0?mat/gT*1000:nz(st.fils[0]&&st.fils[0].p);wv=pm/1000*wg;mat+=wv;
+     $('purRes').innerHTML=wg>0?`<span>${T('Purga')}: <b>${(n*pg).toLocaleString(LOC,{maximumFractionDigits:1})} g</b></span><span>${T('Torre')}: <b>${tg.toLocaleString(LOC,{maximumFractionDigits:1})} g</b></span><span>${T('Desperdício total')}: <b>${wg.toLocaleString(LOC,{maximumFractionDigits:1})} g · ${brl(wv)}</b></span>`:`<span class="hint">${T('Preencha as trocas de cor para somar a purga no custo.')}</span>`;}
+   st.purW=wg;
+   if(wg>0)$('filTot').innerHTML=`<span>${T('Peso total')}: <b>${gT.toLocaleString(LOC,{maximumFractionDigits:1})} g</b> <small>+ ${wg.toLocaleString(LOC,{maximumFractionDigits:1})} g ${T('de purga/torre')}</small></span><span>${T('Material')}: <b>${brl(mat)}</b></span>`;}
   const kwhT = W/1000*t;
   const en = kwhT*nz(st.kwh);
   const dep = V>0 ? nz(st.valor)/V*t : 0;
@@ -2230,6 +2251,337 @@ const sc=document.getElementById('supCard');if(sc)sc.querySelectorAll('[data-t]'
 })();
 
 </script>
+<!--ORC-BEGIN--> <!-- Orçamento prévio pelo arquivo (STL/3MF/OBJ): estimativa de gramas, tempo e preço, sem fatiador -->
+<style id="orcCss">
+.oc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.oc-grid{grid-template-columns:1fr}}
+.oc-drop{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--chip);cursor:pointer}
+.oc-drop.over{border-color:var(--acc)}.oc-drop b{display:block}.oc-drop small{color:var(--mut)}
+.oc-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,var(--acc),#e5600b);flex:none}
+.oc-vw{position:relative;margin-top:12px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(500px 300px at 50% 40%,rgba(255,255,255,.05),transparent),var(--in);overflow:hidden}
+.oc-vw canvas{display:block;width:100%;height:360px}
+.oc-vw .oc-dim{position:absolute;left:12px;top:10px;font:12px system-ui;color:var(--mut)}
+.oc-vw .oc-bt{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.oc-chip{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:9px;padding:7px 11px;font:600 12.5px system-ui;cursor:pointer}
+.oc-chip.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
+.oc-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 10px}
+.oc-sub{font:600 12.5px system-ui;color:var(--mut);margin:10px 0 6px}
+.oc-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--chip);margin:6px 0 8px}
+.oc-tog{display:flex;align-items:center;gap:10px;padding:8px 0}.oc-tog .tx{flex:1}.oc-tog small{display:block;color:var(--mut);font-size:12px}
+.oc-sw{width:42px;height:24px;border-radius:99px;border:0;background:#55595f;position:relative;cursor:pointer;flex:none}
+.oc-sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.oc-sw[aria-checked="true"]{background:var(--acc)}.oc-sw[aria-checked="true"]::after{left:21px}
+.oc-kp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oc-k{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--in)}.oc-k small{display:block;color:var(--mut);font-size:12px}
+.oc-k b{display:block;font:700 24px Sora,system-ui}.oc-k span{font-size:11.5px;color:var(--mut)}
+.oc-pr{margin-top:10px;border:1px solid var(--acc);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;background:rgba(255,122,26,.07)}
+.oc-pr b{font:700 26px Sora,system-ui;color:var(--acc)}
+.oc-in{width:64px!important;padding:6px 8px!important;font-size:14px!important;text-align:right}
+.oc-hint{font-size:12px;color:var(--mut);margin-top:6px}.oc-blue{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.3);border-radius:10px;padding:8px 10px;font-size:12.5px;margin:6px 0 10px}
+.oc-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.oc-act .btn{flex:1}
+.oc-resc{order:-1}
+.oc-lim{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+</style>
+<script>
+(()=>{try{
+const t=s=>{try{return typeof T==='function'?T(s):s}catch(e){return s}};
+const $i=id=>document.getElementById(id);
+const LOCL=(()=>{try{return LOC}catch(e){return 'pt-BR'}})();
+const fmt=(n,d=1)=>isFinite(n)?n.toLocaleString(LOCL,{maximumFractionDigits:d}):'–';
+const nm=v=>{v=String(v??'').replace(/\s/g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:NaN;};
+const brlX=v=>{try{return brl(v)}catch(e){return 'R$ '+fmt(v,2)}};
+const isPro=()=>{try{return typeof PRO!=='undefined'&&!!PRO.active}catch(e){return false}};
+const PR=(()=>{try{return PRINTERS}catch(e){return []}})();
+const DENS={PLA:1.24,PETG:1.27,ABS:1.04,ASA:1.07,TPU:1.21,'PA (Nylon)':1.14,PC:1.2,Resina:1.1};
+/* classe de velocidade de cada impressora (para o tempo) */
+function pclass(m){const s=(m||'').toLowerCase();
+  if(/bambu|x1|p1s|p1p|a1|h2d|h2s|k1|k2|creality hi|kobra s1|kobra 3|kobra 2|centauri|neptune 4|qidi|voron|u1|creator 5|ad5m|adventurer 5|sovol sv08|sv07|elegoo|core one|mk4|ender[- ]?3 v3/.test(s))return {Q:7.5,ov:4.5,fl:50,inf:15,lw:0.42};
+  if(/neptune 3|ender[- ]?3 s1|ender[- ]?5|sovol|prusa|mk3|cr-10|kobra|artillery|anycubic/.test(s))return {Q:5,ov:5,fl:30,inf:20,lw:0.42};
+  return {Q:3,ov:6,fl:20,inf:20,lw:0.42};}
+const tooler=m=>/u1|creator 5|h2d|prusa xl|\bxl\b|toolchanger/i.test(m||'');
+/* ---------- leitura de arquivos ---------- */
+async function inflate(u8){const ds=new DecompressionStream('deflate-raw');const st=new Blob([u8]).stream().pipeThrough(ds);return new Uint8Array(await new Response(st).arrayBuffer());}
+async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}if(e<0)throw new Error('zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};const td=new TextDecoder();
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=td.decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;const lnl=dv.getUint16(lo+26,true),lxl=dv.getUint16(lo+28,true);const data=u.subarray(lo+30+lnl+lxl,lo+30+lnl+lxl+cs);files[name]={meth,data};}
+  return {list:Object.keys(files),get:async name=>{const f=files[name]||files[Object.keys(files).find(k=>k.toLowerCase()===name.toLowerCase())];if(!f)return null;const d=f.meth===8?await inflate(f.data):f.data;return td.decode(d);}};}
+function parseSTL(buf){const dv=new DataView(buf);const n=buf.byteLength>=84?dv.getUint32(80,true):0;
+  if(buf.byteLength===84+n*50&&n>0){const P=new Float32Array(n*9);for(let i=0;i<n;i++){const o=84+i*50+12;for(let j=0;j<9;j++)P[i*9+j]=dv.getFloat32(o+j*4,true);}return P;}
+  const s=new TextDecoder().decode(buf);const re=/vertex\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s+([-+\d.eE]+)/g;const a=[];let m;while((m=re.exec(s)))a.push(+m[1],+m[2],+m[3]);return new Float32Array(a);}
+function parseOBJ(txt){const v=[],a=[];for(const line of txt.split('\n')){if(line.startsWith('v ')){const p=line.trim().split(/\s+/);v.push([+p[1],+p[2],+p[3]]);}else if(line.startsWith('f ')){const p=line.trim().split(/\s+/).slice(1).map(x=>{const i=parseInt(x);return i<0?v.length+i:i-1;});for(let k=1;k+1<p.length;k++){const A=v[p[0]],B=v[p[k]],C=v[p[k+1]];if(A&&B&&C)a.push(...A,...B,...C);}}}return new Float32Array(a);}
+const mat3=s=>{if(!s)return null;const m=s.trim().split(/\s+/).map(Number);return m.length===12?m:null;};
+const mul=(A,B)=>{if(!A)return B;if(!B)return A;/* A depois B: x' = x*A ... (3MF usa vetor linha) */const r=new Array(12);for(let i=0;i<4;i++)for(let j=0;j<3;j++){r[i*3+j]=(i<3?0:B[9+j]);for(let k=0;k<3;k++)r[i*3+j]+=A[i*3+k]*B[k*3+j];}return r;};
+async function parse3MF(buf){const z=await unzip(buf);const models={};const tris=[];
+  const modelFiles=z.list.filter(n=>/\.model$/i.test(n));for(const f of modelFiles)models['/'+f.replace(/^\//,'')]=await z.get(f);
+  const objs={};
+  for(const [path,xml] of Object.entries(models)){const ore=/<object\b([^>]*)>([\s\S]*?)<\/object>/g;let m;while((m=ore.exec(xml))){const id=(/\bid="(\d+)"/.exec(m[1])||[])[1];const body=m[2];const o={path,id};
+      if(/<mesh/.test(body)){const V=[];const vr=/<vertex\s+x="([^"]+)"\s+y="([^"]+)"\s+z="([^"]+)"/g;let q;while((q=vr.exec(body)))V.push(+q[1],+q[2],+q[3]);const I=[];const tr=/<triangle\s+v1="(\d+)"\s+v2="(\d+)"\s+v3="(\d+)"/g;while((q=tr.exec(body)))I.push(+q[1],+q[2],+q[3]);o.V=V;o.I=I;}
+      const cr=/<component\b([^>]*)\/>/g;let c;o.C=[];while((c=cr.exec(body))){const oid=(/objectid="(\d+)"/.exec(c[1])||[])[1];const pp=(/(?:p:)?path="([^"]+)"/.exec(c[1])||[])[1];o.C.push({oid,path:pp?('/'+pp.replace(/^\//,'')):path,tf:mat3((/transform="([^"]+)"/.exec(c[1])||[])[1])});}
+      objs[path+'#'+id]=o;}}
+  const root=Object.keys(models).find(p=>/3dmodel\.model$/i.test(p))||Object.keys(models)[0];const xml=models[root]||'';
+  const add=(key,tf,depth)=>{const o=objs[key];if(!o||depth>8)return;if(o.V){for(let i=0;i<o.I.length;i+=3){for(let k=0;k<3;k++){const vi=o.I[i+k]*3;let x=o.V[vi],y=o.V[vi+1],zz=o.V[vi+2];if(tf){const nx=x*tf[0]+y*tf[3]+zz*tf[6]+tf[9],ny=x*tf[1]+y*tf[4]+zz*tf[7]+tf[10],nz=x*tf[2]+y*tf[5]+zz*tf[8]+tf[11];x=nx;y=ny;zz=nz;}tris.push(x,y,zz);}}}
+    o.C.forEach(c=>add(c.path+'#'+c.oid,mul(c.tf,tf),depth+1));};
+  const br=/<item\b([^>]*)\/?>/g;let b,items=0;const bs=(/<build[^>]*>([\s\S]*?)<\/build>/.exec(xml)||[])[1]||'';while((b=br.exec(bs))){const oid=(/objectid="(\d+)"/.exec(b[1])||[])[1];if((/printable="0"/.test(b[1])))continue;items++;add(root+'#'+oid,mat3((/transform="([^"]+)"/.exec(b[1])||[])[1]),0);}
+  if(!items)Object.keys(objs).forEach(k=>{if(objs[k].V)add(k,null,0);});
+  let colors=1;try{const ps=await z.get('Metadata/project_settings.config');if(ps){const j=JSON.parse(ps);const fc=j.filament_colour||j.filament_color;if(Array.isArray(fc))colors=Math.max(1,fc.length);}}catch(e){}
+  try{const ms=await z.get('Metadata/model_settings.config');if(ms){const ex=new Set();const r=/key="extruder"\s+value="(\d+)"/g;let q;while((q=r.exec(ms)))ex.add(q[1]);const pc=/paint_color="/.test(Object.values(models).join(''));if(ex.size>1&&!pc)colors=Math.min(colors,ex.size)||ex.size;}}catch(e){}
+  return {P:new Float32Array(tris),colors};}
+/* ---------- geometria ---------- */
+const ORI=[[0,1,2,1,1,1],[0,1,2,1,-1,-1],[1,2,0,1,1,1],[1,2,0,-1,-1,1],[2,0,1,1,1,1],[2,0,1,1,-1,-1]];/* eixos e sinais para cada "lado para cima" */
+function orient(P,o,sc){const [a,b,c,sa,sb,sc2]=ORI[o];const n=P.length;const Q=new Float32Array(n);for(let i=0;i<n;i+=3){Q[i]=P[i+a]*sa*sc;Q[i+1]=P[i+b]*sb*sc;Q[i+2]=P[i+c]*sc2*sc;}return Q;}
+function analyze(Q,ang){let V=0,A=0,mnx=1e9,mny=1e9,mnz=1e9,mxx=-1e9,mxy=-1e9,mxz=-1e9;const n=Q.length/9;
+  for(let i=0;i<Q.length;i+=3){const x=Q[i],y=Q[i+1],z=Q[i+2];if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y;if(z<mnz)mnz=z;if(z>mxz)mxz=z;}
+  const lim=-Math.sin((90-ang)*Math.PI/180);let sup=0,supA=0,foot=0;
+  for(let t=0;t<n;t++){const o=t*9;const ax=Q[o],ay=Q[o+1],az=Q[o+2],bx=Q[o+3],by=Q[o+4],bz=Q[o+5],cx=Q[o+6],cy=Q[o+7],cz=Q[o+8];
+    V+=(ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx))/6;
+    const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz);if(!l)continue;const ar=l/2;A+=ar;const nzn=nz/l;
+    const zmin=Math.min(az,bz,cz),zc=(az+bz+cz)/3-mnz;
+    if(nzn<-0.99&&zmin-mnz<0.3)foot+=ar;
+    else if(nzn<lim&&zmin-mnz>0.3){const pa=ar*(-nzn);supA+=pa;sup+=pa*zc;}}
+  if(V<0)V=-V;return {V,A,supA,supV:sup,foot,dx:mxx-mnx,dy:mxy-mny,dz:mxz-mnz,mn:[mnx,mny,mnz]};}
+/* ---------- estado ---------- */
+const S={file:null,name:'',P:null,colors:1,ori:0,scale:100,marca:'',modelo:'',mat:'PLA',bico:0.4,layer:0.2,inf:null,infO:'',walls:2,fl:null,sup:true,stype:'arvore',sty:'Orgânica',where:'mesa',ang:30,zd:0.2,brim:'auto',tower:true,G:null};
+const LS='calc3d.orc.uso';const ym=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1);};
+const used=()=>{try{const u=JSON.parse(localStorage.getItem(LS)||'{}');return u.m===ym()?u.n:0}catch(e){return 0}};
+const addUse=()=>{try{localStorage.setItem(LS,JSON.stringify({m:ym(),n:used()+1}))}catch(e){}};
+try{const pr=JSON.parse(localStorage.getItem('calc3d.orc')||'{}');Object.assign(S,pr);S.P=null;S.G=null;S.file=null;}catch(e){}
+const keep=()=>{try{const {file,P,G,name,...r}=S;localStorage.setItem('calc3d.orc',JSON.stringify(r))}catch(e){}};
+if(!S.marca){try{S.marca=document.getElementById('marca').value;S.modelo=document.getElementById('modelo').value;}catch(e){}}
+function est(){if(!S.P)return null;const sc=S.scale/100;const Q=orient(S.P,S.ori,sc);const G=analyze(Q,S.ang);S.G=G;S.Q=Q;
+  const pm=S.marca+' '+S.modelo;const pc=pclass(pm);const lw=S.bico*1.05;const lh=S.layer;const layers=Math.max(1,Math.ceil(G.dz/lh));
+  if(S.mat==='Resina'){const supF=S.sup?0.28:0;const ml=G.V*(1+supF)/1000;const lr=Math.max(1,Math.ceil(G.dz/0.05));const tm=lr*(2.6+4.2)/3600;return {res:1,ml,g:ml*DENS.Resina,t:tm,layers:lr,G};}
+  const shell=Math.min(G.V,G.A*Math.max(S.walls*lw,0.8));const inf=(S.inf==='o'?nm(S.infO):(S.inf??pc.inf));const infill=Math.max(0,G.V-shell)*Math.min(100,Math.max(0,isFinite(inf)?inf:pc.inf))/100;
+  const dens={arvore:{Orgânica:.09,Fina:.075,Forte:.14,Híbrida:.11},normal:{Grade:.2,Ajustado:.16}}[S.stype][S.sty]||.1;
+  const supV=S.sup?G.supV*dens*(S.where==='mesa'?0.85:1)+G.supA*0.4*(S.zd<0.15?1.2:1):0;
+  const per=2*(G.dx+G.dy);const brimOn=S.brim==='auto'?(G.foot<0.08*G.dx*G.dy||G.dz>3*Math.min(G.dx,G.dy)):S.brim!=='sem';
+  const brimF=S.brim==='int'?0.5:S.brim==='ambos'?1.5:1;const brimV=brimOn?per*5*0.2*brimF*1.0:0;
+  const multi=S.colors>1;const towerV=multi&&S.tower?layers*35*lw*lh*2.2*1.0:0;
+  const tool=tooler(pm);const changes=multi?Math.round(layers*(S.colors-1)*0.35):0;const purgeG=changes*(tool?0.1:0.6);
+  const vol=shell+infill+supV+brimV+towerV;const d=DENS[S.mat]||1.24;const g=vol/1000*d+purgeG;
+  const fl=S.fl??pc.fl;const t1=G.foot>0?G.foot/(fl*lw*lh):0;
+  const ts=(shell+infill+brimV+towerV)/pc.Q+supV/(pc.Q*0.7)+layers*pc.ov+t1+changes*(tool?15:65);
+  return {g,parts:{peca:(shell+infill)/1000*d,sup:supV/1000*d,brim:brimV/1000*d,torre:towerV/1000*d,purga:purgeG},t:ts/3600,layers,G,brimOn,changes,pc};}
+function stV(k,def){try{const v=st[k];return v===undefined||v===''?def:v}catch(e){return def}}
+function priceOf(R){const fil=(()=>{try{return st.fils&&st.fils[0]?nz(st.fils[0].p):130}catch(e){return 130}})()||130;const kwh=(()=>{try{return nz(st.kwh)}catch(e){return 1}})();
+  const p=PR.find(x=>x.marca===S.marca&&x.modelo===S.modelo)||{w:150,vida:5000};const val=(()=>{try{return nz(st.valor)}catch(e){return 0}})();
+  const mat=R.g*fil/1000,en=p.w/1000*R.t*kwh,dep=p.vida>0?val/p.vida*R.t:0;const fal=(mat+en+dep)*(nm(stV('falha',10))||0)/100;const custo=mat+en+dep+fal;const marg=nm(stV('margem',100));return {custo,preco:custo*(1+(isFinite(marg)?marg:100)/100)};}
+/* ---------- visualização ---------- */
+function draw(cv){if(!cv)return;const R=window.devicePixelRatio||1;const W=cv.clientWidth,H=cv.clientHeight;cv.width=W*R;cv.height=H*R;const x=cv.getContext('2d');x.setTransform(R,0,0,R,0,0);x.clearRect(0,0,W,H);
+  if(!S.Q){x.fillStyle='rgba(128,128,128,.6)';x.font='14px system-ui';x.textAlign='center';x.fillText(t('A prévia da peça aparece aqui'),W/2,H/2);return;}
+  const Q=S.Q,G=S.G,cs=Math.cos(Math.PI/6),cx=(G.mn[0]+G.dx/2),cy=(G.mn[1]+G.dy/2),z0=G.mn[2];
+  const pj=(X,Y,Z)=>[(X-cx-(Y-cy))*cs,((X-cx)+(Y-cy))*0.5-(Z-z0)];
+  const span=Math.max(G.dx,G.dy)*1.2+G.dz;const s=Math.min(W,H)*0.72/Math.max(span,1);const ox=W/2,oy=H*0.6+G.dz*s*0.15;
+  const bw=Math.max(G.dx,G.dy)*0.8+10;const bed=[[cx-bw,cy-bw],[cx+bw,cy-bw],[cx+bw,cy+bw],[cx-bw,cy+bw]].map(([X,Y])=>pj(X,Y,z0));
+  x.beginPath();bed.forEach(([u,v],i)=>i?x.lineTo(ox+u*s,oy+v*s):x.moveTo(ox+u*s,oy+v*s));x.closePath();x.fillStyle='rgba(128,128,128,.14)';x.fill();x.strokeStyle='rgba(128,128,128,.35)';x.stroke();
+  const n=Q.length/9;const step=Math.max(1,Math.ceil(n/60000));const L=[];const lim=-Math.sin((90-S.ang)*Math.PI/180);
+  for(let t=0;t<n;t+=step){const o=t*9;const ux=Q[o+3]-Q[o],uy=Q[o+4]-Q[o+1],uz=Q[o+5]-Q[o+2],vx=Q[o+6]-Q[o],vy=Q[o+7]-Q[o+1],vz=Q[o+8]-Q[o+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    if((nx-ny)*cs*0+(-nx-ny)*0.5+nz*0.9<-0.05&&nz<0.2)continue;
+    const d=(Q[o]+Q[o+3]+Q[o+6])+(Q[o+1]+Q[o+4]+Q[o+7])+(Q[o+2]+Q[o+5]+Q[o+8])*1.2;const sh=Math.max(.25,Math.min(1,.55+.45*(nz*.6+(-nx*.3)+(-ny*.4))));
+    const ov=S.sup&&nz<lim&&Math.min(Q[o+2],Q[o+5],Q[o+8])-z0>0.3;L.push([d,o,sh,ov]);}
+  L.sort((a,b)=>a[0]-b[0]);const acc=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#ff7a1a';
+  const hx=acc.startsWith('#')&&acc.length===7?[1,3,5].map(i=>parseInt(acc.slice(i,i+2),16)):[255,122,26];
+  for(const [d,o,sh,ov] of L){const a=pj(Q[o],Q[o+1],Q[o+2]),b=pj(Q[o+3],Q[o+4],Q[o+5]),c=pj(Q[o+6],Q[o+7],Q[o+8]);x.beginPath();x.moveTo(ox+a[0]*s,oy+a[1]*s);x.lineTo(ox+b[0]*s,oy+b[1]*s);x.lineTo(ox+c[0]*s,oy+c[1]*s);x.closePath();
+    const col=ov?[96,165,250]:hx;x.fillStyle='rgb('+col.map(v=>Math.round(v*sh)).join(',')+')';x.fill();x.strokeStyle=x.fillStyle;x.lineWidth=.5;x.stroke();}}
+/* ---------- tela ---------- */
+let host=null,headF=null;
+function chips(name,opts,cur,cls=''){return '<div class="oc-chips">'+opts.map(([v,l])=>'<button type="button" class="oc-chip'+(String(cur)===String(v)?' on':'')+' '+cls+'" data-k="'+name+'" data-v="'+v+'">'+t(l)+'</button>').join('')+'</div>';}
+function tg(k,title,sub,on){return '<div class="oc-tog"><span class="tx"><b>'+t(title)+'</b><small>'+t(sub)+'</small></span><button type="button" class="oc-sw" role="switch" aria-label="'+t(title)+'" aria-checked="'+(!!on)+'" data-tg="'+k+'"></button></div>';}
+function ui(){if(!host)return;const R=est();const pc=pclass(S.marca+' '+S.modelo);const pro=isPro(),u=used(),left=Math.max(0,3-u);
+  const brands=[...new Set(PR.map(p=>p.marca))];const models=PR.filter(p=>p.marca===S.marca);
+  const infCur=S.inf==='o'?'o':(S.inf??pc.inf);const flCur=S.fl??pc.fl;
+  host.innerHTML=headF('Orçamento prévio pelo arquivo','Jogue o STL, 3MF ou OBJ e veja na hora quanto filamento e tempo vai gastar, sem fatiador.',1)+
+  '<div class="oc-grid"><section class="card"><label class="oc-drop" id="ocDrop"><span class="oc-ic">📐</span><span style="flex:1"><b>'+(S.name?S.name:t('Escolher arquivo STL, 3MF ou OBJ'))+'</b><small>'+(S.name&&S.G?fmt(S.G.dx,0)+' × '+fmt(S.G.dy,0)+' × '+fmt(S.G.dz,0)+' mm'+(S.colors>1?' · '+S.colors+' '+t('cores'):''):t('Funciona no celular · o arquivo não sai do seu aparelho'))+'</small></span><input id="ocF" type="file" accept=".stl,.3mf,.obj" hidden><span class="btn sec" style="flex:none;padding:9px 14px">'+t(S.name?'Trocar':'Escolher')+'</span></label>'+
+  '<div class="oc-vw"><canvas id="ocCv" aria-label="'+t('Prévia da peça na mesa')+'"></canvas>'+(S.G?'<div class="oc-dim">'+t('Azul = onde vai suporte')+'</div>':'')+'<div class="oc-bt"><button type="button" class="oc-chip" data-act="best">⤓ '+t('Deitar na melhor face')+'</button><button type="button" class="oc-chip" data-act="rot">↻ '+t('Girar 90°')+'</button><span class="oc-chip" style="display:inline-flex;align-items:center;gap:6px">'+t('Escala')+' <input class="oc-in" id="ocSc" inputmode="decimal" value="'+S.scale+'">%</span></div></div>'+
+  '<p class="oc-hint">'+t('É uma estimativa para orçamento (não gera arquivo para imprimir). Funciona também para resina.')+'</p></section>'+
+  '<div style="display:flex;flex-direction:column;gap:16px"><section class="card"><h2>'+t('Configuração')+'</h2>'+
+  '<div class="tl-row"><div><label for="ocMa">'+t('Marca')+'</label><select id="ocMa">'+brands.map(b=>'<option'+(b===S.marca?' selected':'')+'>'+b+'</option>').join('')+'</select></div><div><label for="ocMo">'+t('Modelo')+'</label><select id="ocMo">'+models.map(p=>'<option'+(p.modelo===S.modelo?' selected':'')+'>'+p.modelo+'</option>').join('')+'</select></div></div>'+
+  '<div class="oc-blue">✨ '+t('Ao escolher o modelo, o app já preenche o preenchimento e a velocidade da 1ª camada com o padrão dessa impressora. Dá para mudar à vontade.')+'</div>'+
+  '<div class="tl-row"><div><label for="ocMt">'+t('Material')+'</label><select id="ocMt">'+Object.keys(DENS).map(m=>'<option'+(m===S.mat?' selected':'')+'>'+m+'</option>').join('')+'</select></div><div><label for="ocBi">'+t('Bico')+'</label><select id="ocBi">'+[0.2,0.4,0.6,0.8].map(b=>'<option value="'+b+'"'+(b==S.bico?' selected':'')+'>'+fmt(b,1)+' mm</option>').join('')+'</select></div></div>'+
+  (S.mat==='Resina'?tg('sup','Suporte','Suportes da resina entram no volume',S.sup):
+  '<div class="oc-sub">'+t('Altura de camada')+'</div>'+chips('layer',[[0.12,'0,12'],[0.16,'0,16'],[0.2,'0,20'],[0.28,'0,28']],S.layer)+
+  '<div class="oc-sub">'+t('Preenchimento')+'</div><div class="oc-chips">'+[10,15,20,25,50,100].map(v=>'<button type="button" class="oc-chip'+(String(infCur)===String(v)?' on':'')+'" data-k="inf" data-v="'+v+'">'+v+'%'+(v===pc.inf?' · '+t('padrão'):'')+'</button>').join('')+'<span class="oc-chip'+(S.inf==='o'?' on':'')+'" style="display:inline-flex;align-items:center;gap:6px">'+t('Outro')+': <input class="oc-in" id="ocInf" inputmode="decimal" placeholder="0–100" value="'+(S.inf==='o'?S.infO:'')+'">%</span></div><div class="oc-hint" style="margin-top:-4px">'+t('Qualquer valor de 0% a 100% (0% = só paredes, ex.: vaso).')+'</div>'+
+  '<div class="tl-row" style="margin-top:10px"><div><label for="ocWa">'+t('Voltas na parede')+'</label><input id="ocWa" inputmode="numeric" value="'+S.walls+'"></div><div><label for="ocFl">'+t('Velocidade da 1ª camada (mm/s)')+'</label><input id="ocFl" inputmode="decimal" value="'+flCur+'"></div></div>'+
+  tg('sup','Suporte','Automático, só onde precisa (pela inclinação)',S.sup)+
+  (S.sup?'<div class="oc-box">'+chips('stype',[['arvore','🌳 Árvore'],['normal','▥ Normal']],S.stype)+'<div class="oc-sub">'+t(S.stype==='arvore'?'Estilo da árvore':'Estilo')+'</div>'+chips('sty',(S.stype==='arvore'?['Orgânica','Fina','Forte','Híbrida']:['Grade','Ajustado']).map(x=>[x,x]),S.sty)+'<div class="oc-sub">'+t('Onde colocar')+'</div>'+chips('where',[['mesa','Só apoiado na mesa'],['todo','Em todo lugar']],S.where)+'<div class="tl-row"><div><label for="ocAn">'+t('Ângulo limite (°)')+'</label><input id="ocAn" inputmode="numeric" value="'+S.ang+'"></div><div><label for="ocZd">'+t('Distância da peça Z (mm)')+'</label><input id="ocZd" inputmode="decimal" value="'+String(S.zd).replace('.',',')+'"></div></div><div class="oc-hint">'+t('Orgânica e Fina gastam menos e soltam fácil · Forte para peças pesadas · Normal para áreas planas grandes')+'</div></div>':'')+
+  '<div class="oc-sub">'+t('Brim (aba)')+'</div>'+chips('brim',[['auto','Automático'],['sem','Sem'],['ext','Externo'],['int','Interno'],['ambos','Externo e interno']],S.brim)+
+  (S.colors>1?'<div class="oc-box">🎨 '+S.colors+' '+t('cores reconhecidas no arquivo')+tg('tower','Torre de purga','Entra no cálculo de gramas e tempo',S.tower)+'</div>':''))+'</section>'+
+  '<section class="card oc-resc"><h2>'+t('Estimativa para o orçamento')+'</h2>'+(R?resHTML(R):'<p class="oc-hint">'+t('Escolha um arquivo para ver a estimativa.')+'</p>')+
+  '<div class="oc-lim">'+(pro?t('Completo: estimativas ilimitadas'):t('Grátis')+': '+left+' '+t('de 3 estimativas restantes este mês')+' · '+t('Completo: ilimitado'))+'</div></section></div></div>';
+  bind();requestAnimationFrame(()=>draw($i('ocCv')));}
+function resHTML(R){if(R.res)return '<div class="oc-kp"><div class="oc-k"><small>'+t('Resina')+'</small><b>'+fmt(R.ml,1)+' ml</b><span>≈ '+fmt(R.g,0)+' g</span></div><div class="oc-k"><small>'+t('Tempo')+'</small><b>'+hm(R.t)+'</b><span>'+R.layers+' '+t('camadas de 0,05')+'</span></div></div><p class="oc-hint">⚠️ '+t('Estimativa. Use estes valores na calculadora de resina.')+'</p><div class="oc-act"><button type="button" class="btn" data-act="gores">🧪 '+t('Abrir calculadora de resina')+'</button><button type="button" class="btn sec" data-act="copy">📋 '+t('Copiar resumo')+'</button></div>';
+  const P=priceOf(R);const pt=R.parts;const bits=[t('peça')+' '+fmt(pt.peca,0)+' g'];if(pt.sup>0.5)bits.push(t('suporte')+' '+fmt(pt.sup,0)+' g');if(pt.brim>0.3)bits.push('brim '+fmt(pt.brim,0)+' g');if(pt.torre>0.3)bits.push(t('torre')+' '+fmt(pt.torre,0)+' g');if(pt.purga>0.3)bits.push(t('purga')+' '+fmt(pt.purga,0)+' g');
+  return '<div class="oc-kp"><div class="oc-k"><small>'+t('Filamento')+'</small><b>'+fmt(R.g,0)+' g</b><span>'+bits.join(' + ')+'</span></div><div class="oc-k"><small>'+t('Tempo')+'</small><b>'+hm(R.t)+'</b><span>'+R.layers+' '+t('camadas de')+' '+fmt(S.layer,2)+(R.changes?' · '+R.changes+' '+t('trocas de cor'):'')+'</span></div></div>'+
+  '<div class="oc-pr"><span style="flex:1"><small class="oc-hint" style="display:block;margin:0">'+t('Preço sugerido (com sua margem da calculadora)')+'</small><b>'+brlX(P.preco)+'</b></span><span class="oc-hint">'+t('custo')+' '+brlX(P.custo)+'</span></div>'+
+  '<p class="oc-hint">⚠️ '+t('Estimativa (margem de 10 a 15%). Mão de obra e embalagem entram na calculadora. Depois de fatiar, use o valor real.')+'</p>'+
+  '<div class="oc-act"><button type="button" class="btn" data-act="calc">🧮 '+t('Levar para a calculadora')+'</button><button type="button" class="btn sec" data-act="copy">📋 '+t('Copiar resumo')+'</button></div>';}
+const hm=h=>{const m=Math.round(h*60);const d=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return (d?d+'d ':'')+hh+'h '+String(mm).padStart(2,'0')+'min';};
+function bind(){const f=$i('ocF'),dr=$i('ocDrop');f.onchange=()=>f.files[0]&&load(f.files[0]);
+  ['dragover','dragenter'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.add('over');}));['dragleave','drop'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.remove('over');}));dr.addEventListener('drop',ev=>{const fl=ev.dataTransfer.files[0];if(fl)load(fl);});
+  host.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{let v=b.dataset.v;const k=b.dataset.k;if(['layer'].includes(k))v=+v;if(k==='inf')v=+v;S[k]=v;if(k==='stype')S.sty=v==='arvore'?'Orgânica':'Grade';keep();ui();});
+  host.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{S[b.dataset.tg]=!(b.getAttribute('aria-checked')==='true');keep();ui();});
+  const on=(id,fn)=>{const e=$i(id);if(e)e.onchange=()=>{fn(e.value);keep();ui();};};
+  on('ocMa',v=>{S.marca=v;const m=PR.find(p=>p.marca===v);S.modelo=m?m.modelo:'';S.inf=null;S.fl=null;});on('ocMo',v=>{S.modelo=v;S.inf=null;S.fl=null;});on('ocMt',v=>S.mat=v);on('ocBi',v=>S.bico=+v);
+  on('ocWa',v=>{const n=Math.round(nm(v));S.walls=n>=0&&n<=20?n:2;});on('ocFl',v=>{const n=nm(v);S.fl=n>0?n:null;});on('ocAn',v=>{const n=nm(v);S.ang=n>=0&&n<=89?n:30;});on('ocZd',v=>{const n=nm(v);S.zd=n>=0?n:0.2;});
+  on('ocSc',v=>{const n=nm(v);S.scale=n>0&&n<=2000?n:100;});
+  const inf=$i('ocInf');if(inf){inf.onfocus=()=>{};inf.onchange=()=>{const n=nm(inf.value);if(isFinite(n)&&n>=0&&n<=100){S.inf='o';S.infO=String(n);}else if(inf.value.trim()===''){S.inf=null;}keep();ui();};}
+  host.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));}
+function act(a){const R=est();if(a==='rot'){S.ori=(S.ori+1)%ORI.length;ui();return;}
+  if(a==='best'){if(!S.P)return;let best=0,bs=1e18;for(let o=0;o<ORI.length;o++){const G=analyze(orient(S.P,o,S.scale/100),S.ang);const sc=G.supV+G.dz*G.dx*G.dy*0.002-G.foot*0.5;if(sc<bs){bs=sc;best=o;}}S.ori=best;ui();return;}
+  if(!R)return;
+  if(a==='copy'){const P=R.res?null:priceOf(R);const txt='📐 '+S.name+'\n'+(R.res?('🧪 '+fmt(R.ml,1)+' ml'):('🧵 '+fmt(R.g,0)+' g ('+S.mat+')'))+'\n⏱️ '+hm(R.t)+(P?'\n💰 '+t('Preço sugerido')+': '+brlX(P.preco):'')+'\n('+t('estimativa')+')';try{navigator.clipboard.writeText(txt);toast(t('Resumo copiado!'));}catch(e){}return;}
+  if(a==='gores'){try{setMode('res')}catch(e){}return;}
+  if(a==='calc'){try{const p0=st.fils&&st.fils[0]?st.fils[0].p:'';st.fils=[{n:S.name.replace(/\.(stl|3mf|obj)$/i,''),p:p0,g:String(Math.round(R.g))}];renderFils();
+      const tm=Math.round(R.t*60);const d=Math.floor(tm/1440),h=Math.floor(tm%1440/60),m=tm%60;if(typeof TP!=='undefined'){TP.d&&TP.d.set(Math.min(30,d));TP.h&&TP.h.set(h);TP.m&&TP.m.set(m);}else{st.d=d;st.h=h;st.m=m;}
+      const pm=PR.find(p=>p.marca===S.marca&&p.modelo===S.modelo);if(pm){const ma=$i('marca');ma.value=S.marca;ma.dispatchEvent(new Event('change'));const mo=$i('modelo');mo.value=S.modelo;mo.dispatchEvent(new Event('change'));}
+      setMode('fdm');calc();toast(t('Peso e tempo levados para a calculadora'));}catch(e){console.error(e);toast(t('Não foi possível levar os valores'));}}}
+async function load(file){if(!isPro()&&used()>=3){try{if(typeof promoPop==='function'){promoPop(true);return;}}catch(e){}toast(t('Você já usou as 3 estimativas grátis deste mês.'));return;}
+  if(file.size>150*1024*1024){toast(t('Arquivo muito grande (máx. 150 MB).'));return;}
+  const ext=(file.name.split('.').pop()||'').toLowerCase();try{toast(t('Lendo o arquivo…'));const buf=await file.arrayBuffer();let P,colors=1;
+    if(ext==='stl')P=parseSTL(buf);else if(ext==='obj')P=parseOBJ(new TextDecoder().decode(buf));else if(ext==='3mf'){const r=await parse3MF(buf);P=r.P;colors=r.colors;}else{toast(t('Formato não suportado. Use STL, 3MF ou OBJ.'));return;}
+    if(!P||P.length<9){toast(t('Não encontrei a peça nesse arquivo.'));return;}
+    S.P=P;S.name=file.name;S.colors=colors;S.ori=0;if(!isPro())addUse();
+    /* deitar na melhor face já na abertura */act('best');}catch(e){console.error(e);toast(t('Não consegui ler esse arquivo.'));}}
+window.lxOrc=(el,hf)=>{host=el;headF=hf;ui();};
+window.addEventListener('resize',()=>{if(host&&host.isConnected&&$i('ocCv'))draw($i('ocCv'));});
+}catch(e){console.error(e)}})();
+</script>
+<!--ORC-END-->
+<!--TOOLS-BEGIN--> <!-- Ferramentas: escala, mix de tintas, problemas de impressão, orçamento prévio pelo arquivo -->
+<style id="toolsCss">
+#modeTool .tl-hd{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
+#modeTool h1.tl-t{margin:0;font:700 26px Sora,system-ui,sans-serif;letter-spacing:-.5px;flex:1}
+#modeTool .tl-sub{color:var(--mut);font-size:14px;margin:4px 0 8px}
+.tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.tl-c{display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--txt);font:inherit;cursor:pointer;min-height:150px}
+.tl-c:hover{border-color:var(--acc)}.tl-c[disabled]{cursor:default;opacity:.62}.tl-c[disabled]:hover{border-color:var(--line)}
+.tl-c .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,var(--acc),#e5600b)}
+.tl-c b{font:600 16px Sora,system-ui,sans-serif}.tl-c p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.45;flex:1}
+.tl-bd{align-self:flex-start;font:700 10.5px system-ui;letter-spacing:.3px;border-radius:6px;padding:3px 7px}
+.tl-bd.free{color:#4ade80;background:rgba(74,222,128,.12)}.tl-bd.lim{color:#60a5fa;background:rgba(96,165,250,.12)}.tl-bd.soon{color:#f472b6;background:rgba(244,114,182,.12)}
+.tl-back{background:none;border:0;color:var(--acc);font:600 14px system-ui;cursor:pointer;padding:6px 0}
+.tl-row{display:flex;gap:12px;flex-wrap:wrap}.tl-row>div{flex:1 1 160px}
+.tl-big{font:700 30px Sora,system-ui;color:var(--acc);margin:12px 0 2px}
+.tl-seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.tl-seg button{border:1px solid var(--line);background:var(--chip);color:var(--txt);border-radius:9px;padding:8px 12px;font:600 13px system-ui;cursor:pointer}
+.tl-seg button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.tl-pt{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:6px 0 12px}
+.tl-pt label{display:flex;align-items:center;gap:8px;margin:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--txt);font-size:13px;cursor:pointer}
+.tl-pt input{width:auto;margin:0}.tl-pt i{width:16px;height:16px;border-radius:4px;border:1px solid rgba(128,128,128,.5);flex:none}
+.tl-res{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.tl-sw{width:74px;height:74px;border-radius:14px;border:1px solid var(--line)}
+.tl-rc{flex:1;min-width:200px;line-height:1.9}.tl-rc i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(128,128,128,.5)}
+.tl-pb details{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:8px}
+.tl-pb summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none}.tl-pb summary::-webkit-details-marker{display:none}
+.tl-pb summary::before{content:"⚠️ "}.tl-pb details[open] summary{border-bottom:1px solid var(--line)}
+.tl-pb .bd{padding:10px 14px 12px;font-size:14px;line-height:1.55}.tl-pb .bd b{color:var(--acc)}
+.tl-pb ul{margin:4px 0 0 18px;padding:0}
+@media (max-width:640px){#modeTool h1.tl-t{font-size:22px}}
+</style>
+<script>
+(()=>{try{
+const t=s=>{try{return typeof T==='function'?T(s):s}catch(e){return s}};
+const $i=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LOCL=(()=>{try{return LOC}catch(e){return 'pt-BR'}})();
+const fmt=(n,d=1)=>isFinite(n)?n.toLocaleString(LOCL,{maximumFractionDigits:d}):'–';
+const nm=v=>{v=String(v||'').replace(/\s/g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:NaN;};
+let sec,tab,view='hub';
+const TOOLS=[
+ ['orc','📐','Orçamento prévio pelo arquivo','Jogue o STL ou 3MF e veja gramas, tempo e preço, sem fatiador.','lim','3 por mês grátis'],
+ ['esc','📏','Escala','Descubra a escala (%) para imprimir no tamanho certo ou caber na mesa.','free','Grátis'],
+ ['tin','🎨','Mix de tintas','Escolha a cor que quer e veja a receita com as tintas que você tem.','free','Grátis'],
+ ['prb','🛠️','Problemas de impressão','Fios, warping, camada solta, bolhas… descubra a causa e como resolver.','free','Grátis'],
+ ['x1','🔄','Conversor 3MF','Leve o projeto do MakerWorld para a Snapmaker U1, Creator 5 e outras.','soon','Em breve'],
+ ['x2','🧩','Separador 3MF','Separe a peça por cor e exporte uma mesa por cor.','soon','Em breve'],
+ ['x3','🧊','Estúdio 3D','Pintar, cortar com encaixe, cortar por cor e juntar peças.','soon','Em breve'],
+ ['x4','✨','Geradores','Chaveiros, letreiros, placa QR, logo 3D, cortador de biscoito…','soon','Em breve'],
+ ['x5','🌈','Mix de filamento','Degradê e troca de cores por camada com o seu estoque.','soon','Em breve']];
+function build(){
+  const nav=document.querySelector('nav.tabs');if(!nav||$i('tabTool'))return;
+  tab=document.createElement('button');tab.type='button';tab.id='tabTool';tab.className='tool';tab.setAttribute('role','tab');tab.textContent='🧰 '+t('Ferramentas');
+  const r=$i('tabRes');r&&r.nextSibling?nav.insertBefore(tab,r.nextSibling):nav.appendChild(tab);
+  sec=document.createElement('section');sec.className='mode';sec.id='modeTool';
+  const anchor=$i('modeRes')||$i('modeFdm');anchor.parentNode.insertBefore(sec,anchor.nextSibling);
+  tab.addEventListener('click',()=>open('hub'));
+  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==tab)closeT();},true);
+  const h=(location.hash||'').replace('#','');const m=/^ferramentas(?:\/(\w+))?$/.exec(h);if(m)setTimeout(()=>open(m[1]||'hub'),50);
+}
+function closeT(){if(!sec)return;sec.classList.remove('on');tab.classList.remove('on');}
+function open(v){if(!sec)return;document.querySelectorAll('section.mode').forEach(x=>x.classList.remove('on'));document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('on'));
+  const ch=$i('chooser');if(ch)ch.classList.add('hide');
+  sec.classList.add('on');tab.classList.add('on');view=v||'hub';window.lxToolView=view;render();window.scrollTo(0,0);try{document.dispatchEvent(new Event('lxsync'))}catch(e){}
+  try{history.replaceState(null,'','#ferramentas'+(view!=='hub'?'/'+view:''));}catch(e){}
+  document.title=t('Ferramentas')+' – Lucra3D';}
+window.lxTool=open;
+function head(title,sub,back){return (back?'<button type="button" class="tl-back" data-v="hub">← '+t('Todas as ferramentas')+'</button>':'')+'<div class="tl-hd"><h1 class="tl-t">'+t(title)+'</h1></div><p class="tl-sub">'+t(sub)+'</p>';}
+function render(){
+  if(view==='hub'){sec.innerHTML=head('Ferramentas','Tudo para preparar, personalizar e vender suas peças, no celular ou no computador.')+'<div class="tl-grid">'+TOOLS.map(([k,e,n,d,b,bl])=>'<button type="button" class="tl-c" data-v="'+k+'"'+(b==='soon'?' disabled':'')+'><span class="ic">'+e+'</span><b>'+t(n)+'</b><p>'+t(d)+'</p><span class="tl-bd '+b+'">'+t(bl)+'</span></button>').join('')+'</div>';}
+  else if(view==='esc')renderEsc();else if(view==='tin')renderTin();else if(view==='prb')renderPrb();else if(view==='orc'){if(window.lxOrc)window.lxOrc(sec,head);else{view='hub';render();return;}}
+  else{view='hub';render();return;}
+  window.lxToolView=view;try{document.dispatchEvent(new Event('lxsync'))}catch(e){}
+  sec.querySelectorAll('[data-v]').forEach(b=>{if(b.tagName==='BUTTON'&&!b.disabled)b.onclick=()=>open(b.dataset.v);});}
+/* ---------- Escala ---------- */
+let escM='mm';
+function renderEsc(){sec.innerHTML=head('Escala','Descubra quantos % colocar na escala do fatiador.',1)+'<section class="card"><div class="tl-seg"><button type="button" data-m="mm" class="'+(escM==='mm'?'on':'')+'">'+t('Tenho a medida que quero')+'</button><button type="button" data-m="mesa" class="'+(escM==='mesa'?'on':'')+'">'+t('Fazer caber na mesa')+'</button><button type="button" data-m="pct" class="'+(escM==='pct'?'on':'')+'">'+t('Tenho a %')+'</button></div><div id="tlEsc"></div></section>';
+  sec.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{escM=b.dataset.m;renderEsc();sec.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>open(x.dataset.v));});
+  const box=$i('tlEsc');
+  if(escM==='mm'){box.innerHTML='<div class="tl-row"><div><label for="e1">'+t('Medida do modelo (mm)')+'</label><input id="e1" inputmode="decimal" placeholder="120"></div><div><label for="e2">'+t('Medida que eu quero (mm)')+'</label><input id="e2" inputmode="decimal" placeholder="180"></div></div><div class="tl-big" id="eo">–</div><div class="hint" id="eh">'+t('Use a mesma direção nas duas medidas (altura com altura, largura com largura).')+'</div>';
+    const f=()=>{const a=nm($i('e1').value),b=nm($i('e2').value);$i('eo').textContent=a>0&&b>0?fmt(b/a*100,1)+'%':'–';};['e1','e2'].forEach(k=>$i(k).oninput=f);}
+  else if(escM==='pct'){box.innerHTML='<div class="tl-row"><div><label for="e1">'+t('Medida do modelo (mm)')+'</label><input id="e1" inputmode="decimal" placeholder="120"></div><div><label for="e2">'+t('Escala (%)')+'</label><input id="e2" inputmode="decimal" placeholder="150"></div></div><div class="tl-big" id="eo">–</div><div class="hint">'+t('Tamanho final da peça.')+'</div>';
+    const f=()=>{const a=nm($i('e1').value),b=nm($i('e2').value);$i('eo').textContent=a>0&&b>0?fmt(a*b/100,1)+' mm':'–';};['e1','e2'].forEach(k=>$i(k).oninput=f);}
+  else{box.innerHTML='<label>'+t('Tamanho do modelo (mm): largura × profundidade × altura')+'</label><div class="tl-row"><div><input id="m1" inputmode="decimal" placeholder="X"></div><div><input id="m2" inputmode="decimal" placeholder="Y"></div><div><input id="m3" inputmode="decimal" placeholder="Z"></div></div><label style="margin-top:10px">'+t('Mesa da impressora (mm)')+'</label><div class="tl-row"><div><input id="b1" inputmode="decimal" placeholder="256"></div><div><input id="b2" inputmode="decimal" placeholder="256"></div><div><input id="b3" inputmode="decimal" placeholder="256"></div></div><div class="tl-big" id="eo">–</div><div class="hint" id="eh">'+t('Escala máxima para caber (com 5 mm de folga em cada lado). Pode girar a peça na mesa se ajudar.')+'</div>';
+    const f=()=>{const m=['m1','m2','m3'].map(k=>nm($i(k).value)),bd=['b1','b2','b3'].map(k=>nm($i(k).value));if(m.some(x=>!(x>0))||bd.some(x=>!(x>0))){$i('eo').textContent='–';return;}
+      const fit=(a,b)=>Math.min((b[0]-10)/a[0],(b[1]-10)/a[1],(b[2])/a[2]);const s=Math.max(fit(m,bd),fit([m[1],m[0],m[2]],bd));$i('eo').textContent=s>=1?t('Cabe! Até ')+fmt(Math.floor(s*1000)/10,1)+'%':fmt(Math.floor(s*1000)/10,1)+'% '+t('(precisa diminuir)');};
+    ['m1','m2','m3','b1','b2','b3'].forEach(k=>$i(k).oninput=f);}}
+/* ---------- Mix de tintas ---------- */
+const PAINTS=[['bra','Branco','#f6f6f2'],['pre','Preto','#1c1c1c'],['ver','Vermelho','#c8202c'],['ama','Amarelo','#f2c40f'],['azu','Azul','#1f4fa8'],['vrd','Verde','#1f8a4c'],['lar','Laranja','#ec6a1c'],['mag','Magenta / rosa','#c2187a'],['cia','Ciano','#0aa1c8'],['mar','Marrom','#6b3d22'],['roxo','Roxo','#5b2d8c'],['ocre','Ocre','#c8902e']];
+let tinSel=null,tinTarget='#c0634a';
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4),gam=c=>c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055;
+const toLab=rgb=>{const [r,g,b]=rgb.map(lin);let X=(r*.4124+g*.3576+b*.1805)/.95047,Y=r*.2126+g*.7152+b*.0722,Z=(r*.0193+g*.1192+b*.9505)/1.08883;const f=v=>v>.008856?Math.cbrt(v):7.787*v+16/116;const fx=f(X),fy=f(Y),fz=f(Z);return [116*fy-16,500*(fx-fy),200*(fy-fz)];};
+const dE=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+/* mistura de tinta aproximada: média geométrica da refletância (parecido com tinta de verdade) */
+const mix=(cols,w)=>[0,1,2].map(ch=>{let s=0;cols.forEach((c,i)=>{s+=w[i]*Math.log(Math.max(lin(c[ch]),.003));});return gam(Math.exp(s));});
+const rgb2hex=c=>'#'+c.map(v=>Math.round(Math.min(1,Math.max(0,v))*255).toString(16).padStart(2,'0')).join('');
+function solve(target,avail){const T=toLab(hex2rgb(target));const ps=avail.map(k=>PAINTS.find(p=>p[0]===k)).filter(Boolean);let best=null;
+  const C=ps.map(p=>hex2rgb(p[2]));const n=ps.length;const step=.05;
+  const tryw=(idx,w)=>{const m=mix(idx.map(i=>C[i]),w);const e=dE(toLab(m),T);if(!best||e<best.e-0.01||(Math.abs(e-best.e)<.01&&idx.length<best.idx.length))best={e,idx:idx.slice(),w:w.slice(),m};};
+  for(let i=0;i<n;i++)tryw([i],[1]);
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let a=step;a<1-1e-9;a+=step)tryw([i,j],[a,1-a]);
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++)for(let a=step;a<1;a+=step)for(let b=step;a+b<1-1e-9;b+=step)tryw([i,j,k],[a,b,1-a-b]);
+  if(n>=4){const st2=.1;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++)for(let l=k+1;l<n;l++)for(let a=st2;a<1;a+=st2)for(let b=st2;a+b<1;b+=st2)for(let c=st2;a+b+c<1-1e-9;c+=st2){const w=[a,b,c,1-a-b-c];const m=mix([C[i],C[j],C[k],C[l]],w);const e=dE(toLab(m),T);if(e<best.e-0.8)best={e,idx:[i,j,k,l],w,m};}}
+  if(best){const z=best.idx.map((x,i)=>[ps[x],best.w[i]]).filter(x=>x[1]>.001).sort((a,b)=>b[1]-a[1]);best.list=z;}return best;}
+function renderTin(){if(!tinSel){try{tinSel=JSON.parse(localStorage.getItem('calc3d.tintas')||'null')}catch(e){}if(!tinSel)tinSel=['bra','pre','ver','ama','azu'];}
+  sec.innerHTML=head('Mix de tintas','Escolha a cor que você quer e marque as tintas que tem. O app calcula a receita.',1)+'<section class="card"><div class="tl-row" style="align-items:flex-end"><div style="flex:0 0 auto"><label for="tc">'+t('Cor que eu quero')+'</label><input id="tc" type="color" value="'+tinTarget+'" style="width:84px;height:48px;padding:3px"></div><div><label for="th">'+t('ou código da cor')+'</label><input id="th" value="'+tinTarget+'" maxlength="7"></div></div><label style="margin-top:12px">'+t('Tintas que eu tenho')+'</label><div class="tl-pt">'+PAINTS.map(([k,n,c])=>'<label><input type="checkbox" value="'+k+'"'+(tinSel.includes(k)?' checked':'')+'><i style="background:'+c+'"></i>'+t(n)+'</label>').join('')+'</div><div id="tlTin"></div><p class="hint">'+t('Receita aproximada: tintas de marcas diferentes variam. Misture primeiro uma quantidade pequena e ajuste.')+'</p></section>';
+  const go=()=>{const box=$i('tlTin');if(tinSel.length===0){box.innerHTML='<p class="hint">'+t('Marque pelo menos uma tinta.')+'</p>';return;}const r=solve(tinTarget,tinSel);if(!r){box.innerHTML='';return;}
+    const sim=Math.max(0,Math.round(100-r.e*1.6));
+    box.innerHTML='<div class="tl-res"><div style="text-align:center"><div class="tl-sw" style="background:'+tinTarget+'"></div><small class="hint">'+t('Quero')+'</small></div><div style="text-align:center"><div class="tl-sw" style="background:'+rgb2hex(r.m)+'"></div><small class="hint">'+t('Receita')+'</small></div><div class="tl-rc">'+r.list.map(([p,w])=>'<div><i style="background:'+p[2]+'"></i>'+t(p[1])+' <b>'+Math.round(w*100)+'%</b></div>').join('')+'<div class="hint">'+t('Parecida')+': <b>'+sim+'%</b>'+(sim<80?' · '+t('Para chegar mais perto, marque mais tintas.'):'')+'</div></div></div>';};
+  const tc=$i('tc'),th=$i('th');tc.oninput=()=>{tinTarget=tc.value;th.value=tc.value;go();};th.oninput=()=>{const v=th.value.trim();if(/^#?[0-9a-fA-F]{6}$/.test(v)){tinTarget=(v[0]==='#'?v:'#'+v).toLowerCase();tc.value=tinTarget;go();}};
+  sec.querySelectorAll('.tl-pt input').forEach(cb=>cb.onchange=()=>{tinSel=[...sec.querySelectorAll('.tl-pt input:checked')].map(x=>x.value);try{localStorage.setItem('calc3d.tintas',JSON.stringify(tinSel))}catch(e){}go();});go();}
+/* ---------- Problemas de impressão ---------- */
+const PRB=[
+ ['fdm','Fios entre as partes (stringing)','Temperatura alta, retração baixa ou filamento úmido.',['Baixe a temperatura do bico de 5 em 5 °C.','Aumente a retração (distância ou velocidade) aos poucos.','Seque o filamento (PETG e TPU pegam umidade fácil).','Ligue “evitar cruzar paredes” no fatiador.']],
+ ['fdm','Canto levantando (warping)','A peça esfria rápido e encolhe; mesa fria ou sem aderência.',['Limpe a mesa com álcool isopropílico.','Use brim ou cola (bastão) na mesa.','Aumente a temperatura da mesa e evite vento/ar-condicionado.','Para ABS/ASA, use impressora fechada.']],
+ ['fdm','Primeira camada não gruda','Mesa desnivelada, suja ou bico longe da mesa.',['Limpe a mesa (gordura dos dedos atrapalha).','Refaça o nivelamento / ajuste do Z-offset.','Primeira camada mais lenta e um pouco mais quente.']],
+ ['fdm','Camadas soltas ou peça fraca','Temperatura baixa, ventilador forte ou pouca extrusão.',['Suba a temperatura do bico de 5 em 5 °C.','Reduza o ventilador da peça (principalmente PETG/ABS).','Confira se o filamento não está úmido ou falhando.']],
+ ['fdm','Faltando material / buracos (subextrusão)','Bico entupido parcial, filamento enroscado ou velocidade alta.',['Faça um “cold pull” ou troque o bico.','Confira se o rolo gira livre e o filamento não enrosca.','Diminua a velocidade ou aumente a temperatura.','Calibre o fluxo (flow) do filamento.']],
+ ['fdm','Excesso de material / bolhas na superfície','Fluxo alto ou filamento úmido.',['Calibre o fluxo (flow rate).','Seque o filamento.','Ajuste a “costura” (seam) para um canto escondido.']],
+ ['fdm','Camadas deslocadas (layer shift)','Batida do bico, correia frouxa ou velocidade alta demais.',['Confira e estique as correias.','Reduza velocidade e aceleração.','Evite peças muito levantadas (curl) que o bico bate.']],
+ ['fdm','Pé de elefante (base mais larga)','Bico perto demais da mesa ou mesa quente demais.',['Suba um pouco o Z-offset.','Baixe a temperatura da mesa alguns graus.','Use “compensação de pé de elefante” no fatiador.']],
+ ['fdm','Suporte difícil de tirar','Suporte muito perto da peça.',['Aumente a distância Z do suporte (0,2 a 0,25 mm).','Use suporte em árvore e interface.','Para PETG, use interface de outro material (PLA) se tiver multicolor.']],
+ ['fdm','Bico entupido','Sujeira, filamento ruim ou calor subindo (heat creep).',['Aqueça e empurre o filamento devagar; faça “cold pull”.','Troque o bico se continuar.','Confira o ventilador do dissipador.']],
+ ['res','Peça não grudou na plataforma','Pouca exposição na base, plataforma desnivelada ou resina fria.',['Aumente o tempo das camadas de base.','Nivele a plataforma de novo.','Deixe a resina e o ambiente entre 22 e 28 °C.']],
+ ['res','Peça falhou no meio ou ficou presa no FEP','Suportes fracos, exposição baixa ou FEP desgastado.',['Use suportes mais fortes e mais suportes.','Aumente um pouco a exposição normal.','Troque o FEP se estiver arranhado ou frouxo.']],
+ ['res','Buracos, rachaduras ou peça oca estourando','Ar preso dentro da peça oca.',['Faça furos de drenagem perto da base.','Incline a peça (30 a 45°).','Lave e cure por dentro também.']],
+ ['res','Peça mole ou grudenta depois de pronta','Lavagem ou cura insuficiente.',['Lave bem no álcool isopropílico (2 banhos).','Seque antes de curar.','Cure na luz UV pelo tempo certo de cada resina.']]];
+let prbF='todos',prbQ='';
+function renderPrb(){sec.innerHTML=head('Problemas de impressão','Toque no problema para ver a causa e como resolver.',1)+'<section class="card"><input id="pq" type="search" placeholder="'+t('Buscar (ex.: fios, warping, FEP)')+'" value="'+esc(prbQ)+'"><div class="tl-seg" style="margin-top:10px">'+[['todos','Todos'],['fdm','Filamento'],['res','Resina']].map(([k,l])=>'<button type="button" data-f="'+k+'" class="'+(prbF===k?'on':'')+'">'+t(l)+'</button>').join('')+'</div><div class="tl-pb" id="pl"></div></section>';
+  const list=()=>{const q=prbQ.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');$i('pl').innerHTML=PRB.filter(p=>(prbF==='todos'||p[0]===prbF)&&(!q||(p[1]+' '+p[2]+' '+p[3].join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))).map(p=>'<details><summary>'+t(p[1])+' <small class="hint">· '+(p[0]==='res'?t('Resina'):t('Filamento'))+'</small></summary><div class="bd"><b>'+t('Causa provável')+':</b> '+t(p[2])+'<br><b>'+t('Como resolver')+':</b><ul>'+p[3].map(x=>'<li>'+t(x)+'</li>').join('')+'</ul></div></details>').join('')||'<p class="hint">'+t('Nada encontrado.')+'</p>';};
+  $i('pq').oninput=e=>{prbQ=e.target.value;list();};sec.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{prbF=b.dataset.f;renderPrb();sec.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>open(x.dataset.v));});list();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(build,0));else setTimeout(build,0);
+}catch(e){console.error(e)}})();
+</script>
+<!--TOOLS-END-->
 <!--A11Y-BEGIN--> <!-- acessibilidade: modo daltônico, alto contraste, reduzir animações, sinais além das cores; escolha na 1ª abertura -->
 <style id="a11yCss">
 /* sinais além das cores */
@@ -2360,6 +2712,10 @@ html.a11y-rm *,html.a11y-rm *::before,html.a11y-rm *::after{animation:none!impor
 <!--A11Y-END-->
 <!--SIDE-BEGIN--> <!-- layout v2: menu lateral premium (computador) + tema grafite -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style id="purCss">.purbox{margin:10px 0 4px;border:1px dashed var(--line);border-radius:12px;padding:12px;background:var(--chip)}
+.purhd{margin-bottom:6px}.purrow label{font-size:12.5px}.purres{margin-top:8px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px 16px}
+.purres b{color:var(--acc)}
+</style>
 <style id="sideCss">
 :root{--bg:#0a0b0d;--card:#121418;--card2:#0f1114;--line:rgba(255,255,255,.08);--txt:#f3efe9;--mut:#9a9da6;--in:#0c0e11;--chip:#17191e;--acc:#ff7a1a}
 body{background:radial-gradient(1200px 520px at 85% -10%,rgba(255,122,26,.07),transparent 70%),var(--bg) fixed;color:var(--txt)}
@@ -2424,10 +2780,11 @@ html.ss-natal .upd.show{margin-top:34px;border-radius:14px}
 </style>
 <script>
 (()=>{try{
-  const I={"fdm": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "res": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "ges": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "pro": ["M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17z"], "doe": ["M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3 4.6 4.6 0 0 1 9 3c-2 4.6-9 9-9 9z", "M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3z"], "ins": ["M4 15v4h16v-4M12 3v12M8 11l4 4 4-4", "M4 15v4h16v-4z"], "Filamento": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "Resina": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "Lote": ["M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5", "M12 3 3 7.5l9 4.5 9-4.5z"], "Inicio": ["M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", "M9 21v-6h6v6z"], "Pedidos": ["M8 3h8v4H8zM6 5H5v16h14V5h-1M9 12h6M9 16h4", "M8 3h8v4H8z"], "Clientes": ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3 3 0 0 1 0 6M18 14c2.5.6 4 2.8 4 6", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"], "Catalogo": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"], "Estoque": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "Impressoras": ["M4 3h16v18H4zM4 8h16M10 8v3l2 2 2-2V8M8 17h8", "M8 15h8v3H8z"], "Manutencao": ["M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3z", "M14.5 6.5a4 4 0 0 0 5 5 4 4 0 0 0-5-5z"], "Financeiro": ["M3 20h18M6 16v-4M11 16V8M16 16v-6", "M9.5 8h3v8h-3z"], "Loja": ["M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-5h6v5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0", "M9 20v-5h6v5z"], "Personalizar": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM13.5 7.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "Backup": ["M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18zM12 11v6M9.5 13.5 12 11l2.5 2.5", "M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"], "Pecas": ["M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1", "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"], "Gastos": ["M3 7h18v12H3zM3 11h18M7 15h4", "M3 7h18v4H3z"], "Sup": ["M4 5h16v11H9l-5 4zM8 10h8M8 13h5", "M4 5h16v11H9l-5 4z"]};
+  const I={"fdm": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "res": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "ges": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "pro": ["M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17z"], "doe": ["M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3 4.6 4.6 0 0 1 9 3c-2 4.6-9 9-9 9z", "M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3z"], "ins": ["M4 15v4h16v-4M12 3v12M8 11l4 4 4-4", "M4 15v4h16v-4z"], "Filamento": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "Resina": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "Lote": ["M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5", "M12 3 3 7.5l9 4.5 9-4.5z"], "Inicio": ["M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", "M9 21v-6h6v6z"], "Pedidos": ["M8 3h8v4H8zM6 5H5v16h14V5h-1M9 12h6M9 16h4", "M8 3h8v4H8z"], "Clientes": ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3 3 0 0 1 0 6M18 14c2.5.6 4 2.8 4 6", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"], "Catalogo": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"], "Estoque": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "Impressoras": ["M4 3h16v18H4zM4 8h16M10 8v3l2 2 2-2V8M8 17h8", "M8 15h8v3H8z"], "Manutencao": ["M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3z", "M14.5 6.5a4 4 0 0 0 5 5 4 4 0 0 0-5-5z"], "Financeiro": ["M3 20h18M6 16v-4M11 16V8M16 16v-6", "M9.5 8h3v8h-3z"], "Loja": ["M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-5h6v5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0", "M9 20v-5h6v5z"], "Personalizar": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM13.5 7.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "Backup": ["M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18zM12 11v6M9.5 13.5 12 11l2.5 2.5", "M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"], "Pecas": ["M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1", "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"], "Gastos": ["M3 7h18v12H3zM3 11h18M7 15h4", "M3 7h18v4H3z"], "Sup": ["M4 5h16v11H9l-5 4zM8 10h8M8 13h5", "M4 5h16v11H9l-5 4z"], "orc": ["M4 20 20 4M7 20H4v-3M14 4h6v6M8 12l4 4", "M4 20 20 4l-3 0-13 13z"], "esc": ["M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2", "M3 17 17 3l4 4L7 21z"], "tin": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "prb": ["M12 3 2 20h20zM12 9v5M12 17v.5", "M12 3 2 20h20z"], "hub": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"]};
   const ic=k=>'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="'+I[k][1]+'" fill="currentColor" opacity=".22"/><path d="'+I[k][0]+'" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   /* [tab, ícone, rótulo, tipo] tipo: t=aba normal, l=lote, c=só no Completo (abre a Gestão), k=palavras para achar a sub-aba */
   const MAP=[['Calcular',[['tabFdm','fdm'],['tabRes','res'],['@lote','Lote','Lote e preço por unidade']]],
+    ['Ferramentas',[['@tool','orc','Orçamento prévio','orc'],['@tool','esc','Escala','esc'],['@tool','tin','Mix de tintas','tin'],['@tool','prb','Problemas de impressão','prb'],['@tool','hub','Todas as ferramentas','hub']]],
     ['Gestão',[['@c','Inicio','Início',['Início','Inicio','Painel','Resumo']],['@c','Pedidos','Pedidos',['Pedido']],['@c','Clientes','Clientes',['Cliente']],['@c','Catalogo','Catálogo',['Catálogo','Catalogo','Vitrine']],['@c','Estoque','Estoque',['Estoque']],['@c','Impressoras','Impressoras',['Impressora']],['@c','Pecas','Peças e insumos',['Peças','Pecas','insumo']],['@c','Manutencao','Manutenção',['Manuten']],['@c','Financeiro','Financeiro',['Financ']]]],
     ['Minha conta',[['@c','Loja','Minha loja e PIX',['Loja','PIX']],['@c','Personalizar','Personalizar',['Personaliz']],['@c','Backup','Backup',['Backup']],['tabPro','pro'],['tabDoe','doe'],['tabIns','ins']]]];
   const P=()=>{try{return typeof PRO!=='undefined'?PRO:null;}catch(e){return null;}};
@@ -2489,9 +2846,10 @@ html.ss-natal .upd.show{margin-top:34px;border-radius:14px}
   function sync(){if(!side)return;me();let cur=null;const pro=isPro();
     side.querySelectorAll('.lxIt').forEach(it=>{const t=it.dataset.t;
       if(t==='@c'){it.classList.toggle('lock',!pro);it.title=pro?'':'Só no Lucra3D Completo';return;}
+      if(t==='@tool'){const tb=document.getElementById('tabTool');const on=!!(tb&&tb.classList.contains('on'))&&JSON.parse(it.dataset.kw||'""')===(window.lxToolView||'hub');it.classList.toggle('on',on);if(on)cur=it;return;}
       if(t==='@lote'||t==='@g')return;
       const b=document.getElementById(t);if(!b){it.hidden=true;return;}it.hidden=b.hidden;it.querySelector('span.t').textContent=lbl(b);const on=b.classList.contains('on');it.classList.toggle('on',on);if(on)cur=it;});
-    buildGes();const sel=side.querySelector('.lxIt[data-sel]');if(sel&&(sel.dataset.t==='@c'||sel.dataset.t==='@g')){if(cur)cur.classList.remove('on');sel.classList.add('on');setBc(sel);}else if(cur){side.querySelectorAll('.lxIt[data-t^="@"]').forEach(x=>x.classList.remove('on'));setBc(cur);}markSubs();
+    buildGes();const sel=side.querySelector('.lxIt[data-sel]');if(sel&&(sel.dataset.t==='@c'||sel.dataset.t==='@g')){if(cur)cur.classList.remove('on');sel.classList.add('on');setBc(sel);}else if(cur){side.querySelectorAll('.lxIt[data-t="@c"],.lxIt[data-t="@g"],.lxIt[data-t="@lote"]').forEach(x=>x.classList.remove('on'));setBc(cur);}markSubs();
     const ges=document.getElementById('tabGes');if(ges&&ges.classList.contains('on')){const a=side.querySelector('.lxIt.on[data-t="@c"]');if(a)setBc(a);}}
   function on(){const w=document.querySelector('.wrap'),h=document.querySelector('.wrap>header'),lc=h&&h.querySelector('.lc');if(!w||!h||side)return;
     side=document.createElement('aside');side.id='lxSide';side.setAttribute('aria-label','Menu');
@@ -2499,13 +2857,14 @@ html.ss-natal .upd.show{margin-top:34px;border-radius:14px}
       MAP.map(([n,its])=>'<div class="lxSec" data-n="'+n+'"'+(n==='Gestão'?' id="lxGes"':'')+'><div class="lxLbl">'+n.toUpperCase()+(n==='Gestão'?'<span class="pb">COMPLETO</span>':'')+'</div>'+its.map(([id,k,nm,kw])=>'<button type="button" class="lxIt" data-t="'+id+'"'+(kw?' data-kw=\''+JSON.stringify(kw)+'\'':'')+'><span class="tl">'+ic(k)+'</span><span class="t">'+(nm||'')+'</span>'+(id==='@c'?LOCK:'')+'</button>').join('')+'</div>').join('')+
       '<div class="lxBot"><div class="lxMe"><span class="av"></span><div class="tx"><b></b><small></small><em class="ed">✏️ Toque para pôr o nome da sua loja</em></div></div><div class="lcHome"></div><div class="cr">⚡ Feito com Lucra3D • © Marcos Pablo</div></div>';
     side.querySelector('.lcHome').replaceWith(lc);
-    side.querySelectorAll('.lxIt').forEach(it=>it.onclick=()=>{const t=it.dataset.t;if(t==='@c')return goPro(it);if(t==='@lote'){goLote(it);return;}side.querySelectorAll('.lxIt').forEach(x=>delete x.dataset.sel);const b=document.getElementById(t);if(b)b.click();if(t==='tabFdm'||t==='tabRes')setTimeout(calcSub,30);setTimeout(sync,60);});
+    side.querySelectorAll('.lxIt').forEach(it=>it.onclick=()=>{const t=it.dataset.t;if(t==='@tool'){side.querySelectorAll('.lxIt').forEach(x=>delete x.dataset.sel);if(window.lxTool)window.lxTool(JSON.parse(it.dataset.kw));setTimeout(sync,40);return;}if(t==='@c')return goPro(it);if(t==='@lote'){goLote(it);return;}side.querySelectorAll('.lxIt').forEach(x=>delete x.dataset.sel);const b=document.getElementById(t);if(b)b.click();if(t==='tabFdm'||t==='tabRes')setTimeout(calcSub,30);setTimeout(sync,60);});
     document.body.appendChild(side);
     top=document.createElement('div');top.id='lxTop';top.innerHTML='<span class="bc"></span><div class="fs" role="group" aria-label="Tamanho do texto"><button type="button" data-v="padrao" title="Texto padrão" style="font-size:12px">Aa</button><button type="button" data-v="medio" title="Texto médio" style="font-size:14px">Aa</button><button type="button" data-v="grande" title="Texto grande" style="font-size:16px">Aa</button></div><button type="button" class="a11yBtn" aria-label="Acessibilidade">♿ Acessibilidade</button>';
     top.querySelectorAll('.fs button').forEach(x=>x.onclick=()=>setFs(x.dataset.v));w.insertBefore(top,w.firstChild);setFs(fs0);
     document.body.classList.add('has-side');
     mo=new MutationObserver(sync);document.querySelectorAll('nav.tabs button').forEach(b=>mo.observe(b,{attributes:true,attributeFilter:['class','hidden'],childList:true,characterData:true,subtree:true}));let st=0;const mo2=new MutationObserver(()=>{clearTimeout(st);st=setTimeout(()=>{markSubs();buildGes();},250);});mo2.observe(document.body,{childList:true,subtree:true});const hh=document.querySelector('.wrap>header');if(hh)mo.observe(hh,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['src']});sync();}
   function off(){if(!side)return;const lc=side.querySelector('.lc'),h=document.querySelector('.wrap>header');if(lc&&h)h.appendChild(lc);side.remove();side=null;if(top){top.remove();top=null;}if(mo)mo.disconnect();document.body.classList.remove('has-side');}
+  document.addEventListener('lxsync',()=>setTimeout(sync,0));
   const ap=()=>mq.matches?on():off();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(ap,0));else setTimeout(ap,0);
   mq.addEventListener?mq.addEventListener('change',ap):mq.addListener(ap);
