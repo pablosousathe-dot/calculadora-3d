@@ -2385,7 +2385,7 @@ function draw(cv){if(!cv)return;const R=window.devicePixelRatio||1;const W=cv.cl
     const col=ov?[96,165,250]:hx;x.fillStyle='rgb('+col.map(v=>Math.round(v*sh)).join(',')+')';x.fill();x.strokeStyle=x.fillStyle;x.lineWidth=.5;x.stroke();}}
 /* ---------- tela ---------- */
 let host=null,headF=null;
-function chips(name,opts,cur,cls=''){return '<div class="oc-chips">'+opts.map(([v,l])=>'<button type="button" class="oc-chip'+(String(cur)===String(v)?' on':'')+' '+cls+'" data-k="'+name+'" data-v="'+v+'">'+t(l)+'</button>').join('')+'</div>';}
+function chips(name,opts,cur,cls=''){return '<div class="oc-chips">'+opts.map(([v,l])=>'<button type="button" class="oc-chip'+(String(cur)===String(v)?' on':'')+' '+cls+'" data-k="'+name+'" data-ov="'+v+'">'+t(l)+'</button>').join('')+'</div>';}
 function tg(k,title,sub,on){return '<div class="oc-tog"><span class="tx"><b>'+t(title)+'</b><small>'+t(sub)+'</small></span><button type="button" class="oc-sw" role="switch" aria-label="'+t(title)+'" aria-checked="'+(!!on)+'" data-tg="'+k+'"></button></div>';}
 function ui(){if(!host)return;const R=est();const pc=pclass(S.marca+' '+S.modelo);const pro=isPro(),u=used(),left=Math.max(0,3-u);
   const brands=[...new Set(PR.map(p=>p.marca))];const models=PR.filter(p=>p.marca===S.marca);
@@ -2400,7 +2400,7 @@ function ui(){if(!host)return;const R=est();const pc=pclass(S.marca+' '+S.modelo
   '<div class="tl-row"><div><label for="ocMt">'+t('Material')+'</label><select id="ocMt">'+Object.keys(DENS).map(m=>'<option'+(m===S.mat?' selected':'')+'>'+m+'</option>').join('')+'</select></div><div><label for="ocBi">'+t('Bico')+'</label><select id="ocBi">'+[0.2,0.4,0.6,0.8].map(b=>'<option value="'+b+'"'+(b==S.bico?' selected':'')+'>'+fmt(b,1)+' mm</option>').join('')+'</select></div></div>'+
   (S.mat==='Resina'?tg('sup','Suporte','Suportes da resina entram no volume',S.sup):
   '<div class="oc-sub">'+t('Altura de camada')+'</div>'+chips('layer',[[0.12,'0,12'],[0.16,'0,16'],[0.2,'0,20'],[0.28,'0,28']],S.layer)+
-  '<div class="oc-sub">'+t('Preenchimento')+'</div><div class="oc-chips">'+[10,15,20,25,50,100].map(v=>'<button type="button" class="oc-chip'+(String(infCur)===String(v)?' on':'')+'" data-k="inf" data-v="'+v+'">'+v+'%'+(v===pc.inf?' · '+t('padrão'):'')+'</button>').join('')+'<span class="oc-chip'+(S.inf==='o'?' on':'')+'" style="display:inline-flex;align-items:center;gap:6px">'+t('Outro')+': <input class="oc-in" id="ocInf" inputmode="decimal" placeholder="0–100" value="'+(S.inf==='o'?S.infO:'')+'">%</span></div><div class="oc-hint" style="margin-top:-4px">'+t('Qualquer valor de 0% a 100% (0% = só paredes, ex.: vaso).')+'</div>'+
+  '<div class="oc-sub">'+t('Preenchimento')+'</div><div class="oc-chips">'+[10,15,20,25,50,100].map(v=>'<button type="button" class="oc-chip'+(String(infCur)===String(v)?' on':'')+'" data-k="inf" data-ov="'+v+'">'+v+'%'+(v===pc.inf?' · '+t('padrão'):'')+'</button>').join('')+'<span class="oc-chip'+(S.inf==='o'?' on':'')+'" style="display:inline-flex;align-items:center;gap:6px">'+t('Outro')+': <input class="oc-in" id="ocInf" inputmode="decimal" placeholder="0–100" value="'+(S.inf==='o'?S.infO:'')+'">%</span></div><div class="oc-hint" style="margin-top:-4px">'+t('Qualquer valor de 0% a 100% (0% = só paredes, ex.: vaso).')+'</div>'+
   '<div class="tl-row" style="margin-top:10px"><div><label for="ocWa">'+t('Voltas na parede')+'</label><input id="ocWa" inputmode="numeric" value="'+S.walls+'"></div><div><label for="ocFl">'+t('Velocidade da 1ª camada (mm/s)')+'</label><input id="ocFl" inputmode="decimal" value="'+flCur+'"></div></div>'+
   tg('sup','Suporte','Automático, só onde precisa (pela inclinação)',S.sup)+
   (S.sup?'<div class="oc-box">'+chips('stype',[['arvore','🌳 Árvore'],['normal','▥ Normal']],S.stype)+'<div class="oc-sub">'+t(S.stype==='arvore'?'Estilo da árvore':'Estilo')+'</div>'+chips('sty',(S.stype==='arvore'?['Orgânica','Fina','Forte','Híbrida']:['Grade','Ajustado']).map(x=>[x,x]),S.sty)+'<div class="oc-sub">'+t('Onde colocar')+'</div>'+chips('where',[['mesa','Só apoiado na mesa'],['todo','Em todo lugar']],S.where)+'<div class="tl-row"><div><label for="ocAn">'+t('Ângulo limite (°)')+'</label><input id="ocAn" inputmode="numeric" value="'+S.ang+'"></div><div><label for="ocZd">'+t('Distância da peça Z (mm)')+'</label><input id="ocZd" inputmode="decimal" value="'+String(S.zd).replace('.',',')+'"></div></div><div class="oc-hint">'+t('Orgânica e Fina gastam menos e soltam fácil · Forte para peças pesadas · Normal para áreas planas grandes')+'</div></div>':'')+
@@ -2416,9 +2416,9 @@ function resHTML(R){if(R.res)return '<div class="oc-kp"><div class="oc-k"><small
   '<p class="oc-hint">⚠️ '+t('Estimativa (margem de 10 a 15%). Mão de obra e embalagem entram na calculadora. Depois de fatiar, use o valor real.')+'</p>'+
   '<div class="oc-act"><button type="button" class="btn" data-act="calc">🧮 '+t('Levar para a calculadora')+'</button><button type="button" class="btn sec" data-act="copy">📋 '+t('Copiar resumo')+'</button></div>';}
 const hm=h=>{const m=Math.round(h*60);const d=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return (d?d+'d ':'')+hh+'h '+String(mm).padStart(2,'0')+'min';};
-function bind(){const f=$i('ocF'),dr=$i('ocDrop');f.onchange=()=>f.files[0]&&load(f.files[0]);
+function bind(){const bk=host.querySelector('.tl-back');if(bk)bk.onclick=()=>window.lxTool&&window.lxTool('hub');const f=$i('ocF'),dr=$i('ocDrop');f.onchange=()=>f.files[0]&&load(f.files[0]);
   ['dragover','dragenter'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.add('over');}));['dragleave','drop'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.remove('over');}));dr.addEventListener('drop',ev=>{const fl=ev.dataTransfer.files[0];if(fl)load(fl);});
-  host.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{let v=b.dataset.v;const k=b.dataset.k;if(['layer'].includes(k))v=+v;if(k==='inf')v=+v;S[k]=v;if(k==='stype')S.sty=v==='arvore'?'Orgânica':'Grade';keep();ui();});
+  host.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{let v=b.dataset.ov;const k=b.dataset.k;if(['layer'].includes(k))v=+v;if(k==='inf')v=+v;S[k]=v;if(k==='stype')S.sty=v==='arvore'?'Orgânica':'Grade';keep();ui();});
   host.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{S[b.dataset.tg]=!(b.getAttribute('aria-checked')==='true');keep();ui();});
   const on=(id,fn)=>{const e=$i(id);if(e)e.onchange=()=>{fn(e.value);keep();ui();};};
   on('ocMa',v=>{S.marca=v;const m=PR.find(p=>p.marca===v);S.modelo=m?m.modelo:'';S.inf=null;S.fl=null;});on('ocMo',v=>{S.modelo=v;S.inf=null;S.fl=null;});on('ocMt',v=>S.mat=v);on('ocBi',v=>S.bico=+v);
@@ -2442,11 +2442,232 @@ async function load(file){if(!isPro()&&used()>=3){try{if(typeof promoPop==='func
     if(!P||P.length<9){toast(t('Não encontrei a peça nesse arquivo.'));return;}
     S.P=P;S.name=file.name;S.colors=colors;S.ori=0;if(!isPro())addUse();
     /* deitar na melhor face já na abertura */act('best');}catch(e){console.error(e);toast(t('Não consegui ler esse arquivo.'));}}
+window.lxMesh={parseSTL,parseOBJ,unzip};
 window.lxOrc=(el,hf)=>{host=el;headF=hf;ui();};
 window.addEventListener('resize',()=>{if(host&&host.isConnected&&$i('ocCv'))draw($i('ocCv'));});
 }catch(e){console.error(e)}})();
 </script>
 <!--ORC-END-->
+<!--MONT-BEGIN--> <!-- Conferir montagem: monta 3MF/várias STL, medidas, escala, opções (variantes), peças faltando/soltas -->
+<style id="montCss">
+.mt-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.mt-grid{grid-template-columns:1fr}}
+.mt-vw{position:relative;margin-top:12px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(500px 300px at 50% 40%,rgba(255,255,255,.05),transparent),var(--in);overflow:hidden}
+.mt-vw canvas{display:block;width:100%;height:420px;touch-action:none;cursor:grab}
+.mt-vw .mt-dim{position:absolute;left:12px;top:10px;font:600 12.5px system-ui;color:var(--txt);background:rgba(0,0,0,.35);padding:4px 8px;border-radius:8px}
+.mt-vw .mt-bt{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:600px){.mt-vw .mt-bt{top:auto;bottom:10px;right:8px}.mt-vw canvas{height:340px}}
+.mt-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.mt-ctl input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
+.mt-rep{display:flex;flex-direction:column;gap:8px}
+.mt-it{color:var(--txt);display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--chip);font-size:13.5px;line-height:1.4}
+.mt-it>span:first-child{font-size:17px;line-height:1.2;flex:none}
+.mt-it.bad{border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.07)}
+.mt-it.warn{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.07)}
+.mt-it.ok{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.06)}
+.mt-it small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.mt-ls{display:flex;flex-direction:column;gap:4px;max-height:360px;overflow:auto}
+.mt-p{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:9px;border:1px solid transparent;cursor:pointer;font-size:13px;background:none;color:var(--txt);text-align:left;width:100%}
+.mt-p:hover,.mt-p.on{border-color:var(--line);background:var(--chip)}
+.mt-p .dot{width:12px;height:12px;border-radius:4px;flex:none}
+.mt-p .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-p .dm{color:var(--mut);font-size:12px;white-space:nowrap}
+.mt-p.off{opacity:.45}
+.mt-lock{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.mt-lock div{display:flex;gap:8px;align-items:center;color:var(--mut)}
+.mt-lock b{color:var(--txt);font-weight:600}
+</style>
+<script>
+(()=>{try{
+const t=s=>{try{return typeof T==='function'?T(s):s}catch(e){return s}};
+const $i=id=>document.getElementById(id);
+const LOCL=(()=>{try{return LOC}catch(e){return 'pt-BR'}})();
+const fmt=(n,d=1)=>isFinite(n)?n.toLocaleString(LOCL,{maximumFractionDigits:d}):'–';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isPro=()=>{try{return typeof PRO!=='undefined'&&!!PRO.active}catch(e){return false}};
+const tst=m=>{try{toast(m)}catch(e){}};
+const COLS=['#ff7a1a','#3b9cff','#22c55e','#e879f9','#facc15','#14b8a6','#f43f5e','#a78bfa','#84cc16','#fb923c','#38bdf8','#f472b6'];
+const LS='calc3d.mont.uso';const ym=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1);};
+const used=()=>{try{const u=JSON.parse(localStorage.getItem(LS)||'{}');return u.m===ym()?u.n:0}catch(e){return 0}};
+const addUse=()=>{try{localStorage.setItem(LS,JSON.stringify({m:ym(),n:used()+1}))}catch(e){}};
+/* ---------- 3MF por peça ---------- */
+const mat3=s=>{if(!s)return null;const m=s.trim().split(/\s+/).map(Number);return m.length===12&&m.every(isFinite)?m:null;};
+const mul=(A,B)=>{if(!A)return B;if(!B)return A;const r=new Array(12);for(let i=0;i<4;i++)for(let j=0;j<3;j++){r[i*3+j]=(i<3?0:B[9+j]);for(let k=0;k<3;k++)r[i*3+j]+=A[i*3+k]*B[k*3+j];}return r;};
+async function parts3MF(buf,fname){const z=await window.lxMesh.unzip(buf);const models={};
+  for(const f of z.list.filter(n=>/\.model$/i.test(n)))models['/'+f.replace(/^\//,'')]=await z.get(f);
+  const objs={};
+  for(const [path,xml] of Object.entries(models)){const ore=/<object\b([^>]*)>([\s\S]*?)<\/object>/g;let m;while((m=ore.exec(xml))){const id=(/\bid="(\d+)"/.exec(m[1])||[])[1];const nm=(/\bname="([^"]*)"/.exec(m[1])||[])[1];const body=m[2];const o={path,id,nm};
+      if(/<mesh/.test(body)){const V=[];const vr=/<vertex\s+x="([^"]+)"\s+y="([^"]+)"\s+z="([^"]+)"/g;let q;while((q=vr.exec(body)))V.push(+q[1],+q[2],+q[3]);const I=[];const tr=/<triangle\s+v1="(\d+)"\s+v2="(\d+)"\s+v3="(\d+)"/g;while((q=tr.exec(body)))I.push(+q[1],+q[2],+q[3]);o.V=V;o.I=I;}
+      o.C=[];const cr=/<component\b([^>]*)\/>/g;let c;while((c=cr.exec(body))){const oid=(/objectid="(\d+)"/.exec(c[1])||[])[1];const pp=(/(?:p:)?path="([^"]+)"/.exec(c[1])||[])[1];o.C.push({oid,path:pp?('/'+pp.replace(/^\//,'')):path,tf:mat3((/transform="([^"]+)"/.exec(c[1])||[])[1])});}
+      objs[path+'#'+id]=o;}}
+  /* nomes e tipos (Bambu/Orca) */
+  const oName={},pName={},skip=new Set();
+  try{const ms=await z.get('Metadata/model_settings.config');if(ms){const orx=/<object\s+id="(\d+)"[^>]*>([\s\S]*?)<\/object>/g;let m;while((m=orx.exec(ms))){const on=(/<metadata\s+key="name"\s+value="([^"]*)"/.exec(m[2].split('<part')[0])||[])[1];if(on)oName[m[1]]=on;
+      const prx=/<part\s+id="(\d+)"\s+subtype="([^"]*)"[^>]*>([\s\S]*?)<\/part>/g;let p;while((p=prx.exec(m[2]))){const pn=(/<metadata\s+key="name"\s+value="([^"]*)"/.exec(p[3])||[])[1];if(pn)pName[p[1]]=pn;if(p[2]&&p[2]!=='normal_part')skip.add(p[1]);}}}}catch(e){}
+  const root=Object.keys(models).find(p=>/3dmodel\.model$/i.test(p))||Object.keys(models)[0];const xml=models[root]||'';
+  const out=[];
+  const leaf=(key,tf,name,depth,cid)=>{const o=objs[key];if(!o||depth>8)return;if(cid&&skip.has(cid))return;
+    if(o.V&&o.I.length){const P=new Float32Array(o.I.length*3);for(let i=0;i<o.I.length;i++){const vi=o.I[i]*3;let x=o.V[vi],y=o.V[vi+1],zz=o.V[vi+2];if(tf){const nx=x*tf[0]+y*tf[3]+zz*tf[6]+tf[9],ny=x*tf[1]+y*tf[4]+zz*tf[7]+tf[10],nz=x*tf[2]+y*tf[5]+zz*tf[8]+tf[11];x=nx;y=ny;zz=nz;}P[i*3]=x;P[i*3+1]=y;P[i*3+2]=zz;}out.push({name:name||o.nm||('Peça '+(out.length+1)),P});}
+    o.C.forEach((c,k)=>leaf(c.path+'#'+c.oid,mul(c.tf,tf),pName[c.oid]||(objs[c.path+'#'+c.oid]||{}).nm||((name||o.nm||'Peça')+' #'+(k+1)),depth+1,c.oid));};
+  const bs=(/<build[^>]*>([\s\S]*?)<\/build>/.exec(xml)||[])[1]||'';const br=/<item\b([^>]*)\/?>/g;let b,items=0;
+  while((b=br.exec(bs))){const oid=(/objectid="(\d+)"/.exec(b[1])||[])[1];if(/printable="0"/.test(b[1]))continue;items++;const o=objs[root+'#'+oid];leaf(root+'#'+oid,mat3((/transform="([^"]+)"/.exec(b[1])||[])[1]),(o&&o.C.length?null:(oName[oid]||(o&&o.nm))),0);}
+  if(!items)Object.keys(objs).forEach(k=>{if(objs[k].V)leaf(k,null,objs[k].nm,0);});
+  out.forEach(p=>{p.name=String(p.name).replace(/\.(stl|obj|3mf|step)$/i,'');p.src=fname;});return out;}
+/* ---------- geometria ---------- */
+function geo(p){const P=p.P;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],V=0,A=0;
+  for(let i=0;i<P.length;i+=3)for(let k=0;k<3;k++){const v=P[i+k];if(v<mn[k])mn[k]=v;if(v>mx[k])mx[k]=v;}
+  const cum=new Float64Array(P.length/9);
+  for(let t=0,o=0;o<P.length;t++,o+=9){const ax=P[o],ay=P[o+1],az=P[o+2],bx=P[o+3],by=P[o+4],bz=P[o+5],cx=P[o+6],cy=P[o+7],cz=P[o+8];
+    V+=(ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx))/6;const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;A+=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2;cum[t]=A;}
+  p.mn=mn;p.mx=mx;p.d=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]];p.flip=V<0;p.V=Math.abs(V);p.A=A;p.cum=cum;
+  p.size=p.V>1e-6?Math.cbrt(p.V):Math.hypot(...p.d)/3;}
+function rng(seed){let s=seed>>>0||1;return ()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)/4294967296;};}
+/* pontos um pouco para dentro da peça (0,4 mm) */
+function samples(p,n){if(p.S)return p.S;const P=p.P,cum=p.cum,T=cum.length,r=rng(7+T),S=[];if(!T)return p.S=S;const sg=p.flip?-1:1,dep=Math.min(0.4,p.size*0.05);
+  for(let k=0;k<n;k++){const x=r()*cum[T-1];let lo=0,hi=T-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<x)lo=m+1;else hi=m;}const o=lo*9;
+    const ux=P[o+3]-P[o],uy=P[o+4]-P[o+1],uz=P[o+5]-P[o+2],vx=P[o+6]-P[o],vy=P[o+7]-P[o+1],vz=P[o+8]-P[o+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz);if(!l)continue;nx/=l;ny/=l;nz/=l;
+    let a=r(),b=r();if(a+b>1){a=1-a;b=1-b;}S.push([P[o]+ux*a+vx*b-sg*nx*dep,P[o+1]+uy*a+vy*b-sg*ny*dep,P[o+2]+uz*a+vz*b-sg*nz*dep]);}
+  return p.S=S;}
+/* grade YZ para teste "ponto dentro da peça" (raio +X) */
+function grid(p){if(p.G)return p.G;const P=p.P,N=48,y0=p.mn[1],z0=p.mn[2],sy=(p.d[1]||1)/N,sz=(p.d[2]||1)/N;const cells=Array.from({length:N*N},()=>[]);
+  for(let o=0;o<P.length;o+=9){const ya=Math.min(P[o+1],P[o+4],P[o+7]),yb=Math.max(P[o+1],P[o+4],P[o+7]),za=Math.min(P[o+2],P[o+5],P[o+8]),zb=Math.max(P[o+2],P[o+5],P[o+8]);
+    const i0=Math.max(0,Math.floor((ya-y0)/sy)),i1=Math.min(N-1,Math.floor((yb-y0)/sy)),j0=Math.max(0,Math.floor((za-z0)/sz)),j1=Math.min(N-1,Math.floor((zb-z0)/sz));
+    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)cells[i*N+j].push(o);}
+  return p.G={N,y0,z0,sy,sz,cells};}
+function inside(p,x,y,z){if(x<p.mn[0]||x>p.mx[0]||y<p.mn[1]||y>p.mx[1]||z<p.mn[2]||z>p.mx[2])return false;const G=grid(p),P=p.P;y+=1.37e-4;z+=2.91e-4;
+  const i=Math.min(G.N-1,Math.max(0,Math.floor((y-G.y0)/G.sy))),j=Math.min(G.N-1,Math.max(0,Math.floor((z-G.z0)/G.sz)));let c=0;
+  for(const o of G.cells[i*G.N+j]){const y1=P[o+1],z1=P[o+2],y2=P[o+4],z2=P[o+5],y3=P[o+7],z3=P[o+8];const den=(y2-y1)*(z3-z1)-(y3-y1)*(z2-z1);if(!den)continue;
+    const u=((y-y1)*(z3-z1)-(y3-y1)*(z-z1))/den,v=((y2-y1)*(z-z1)-(y-y1)*(z2-z1))/den;if(u<0||v<0||u+v>1)continue;const xi=P[o]+(P[o+3]-P[o])*u+(P[o+6]-P[o])*v;if(xi>x)c++;}
+  return (c&1)===1;}
+const bbGap=(a,b)=>Math.max(a.mn[0]-b.mx[0],b.mn[0]-a.mx[0],a.mn[1]-b.mx[1],b.mn[1]-a.mx[1],a.mn[2]-b.mx[2],b.mn[2]-a.mx[2]);
+function bbIoU(a,b){let iv=1;for(let k=0;k<3;k++){const l=Math.max(a.mn[k],b.mn[k]),h=Math.min(a.mx[k],b.mx[k]);if(h<=l)return 0;iv*=h-l;}const va=a.d[0]*a.d[1]*a.d[2],vb=b.d[0]*b.d[1]*b.d[2];return iv/(va+vb-iv||1);}
+const fracIn=(a,b)=>{const S=samples(a,220);if(!S.length)return 0;let n=0;for(const s of S)if(inside(b,s[0],s[1],s[2]))n++;return n/S.length;};
+/* ---------- nomes ---------- */
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\.(stl|obj|3mf)$/,'').trim();
+function vkey(n){let m=n.match(/^(.*?)[\s_\-.(]*(?:alternativ[ao]|alt|opcao|opc|option|opt|variante|variant|variacao|var|versao|version|ver|estilo|style|tipo|type)[\s_\-.]*([a-z0-9]{0,3})\)?$/);if(m&&m[1].length>1)return m[1];
+  m=n.match(/^(.*?)[\s_\-.]+v(\d{1,2})$/);if(m&&m[1].length>1)return m[1];m=n.match(/^(.*?)[\s_\-.]+([a-hj-kmnpq-z])$/);if(m&&m[1].length>1)return m[1];return null;}
+const SIDES=[['esquerda','direita'],['esquerdo','direito'],['esq','dir'],['left','right'],['l','r'],['e','d']];
+const FULL={esq:'esquerdo',dir:'direito',l:'esquerdo (left)',r:'direito (right)',e:'esquerdo',d:'direito',left:'esquerdo (left)',right:'direito (right)'};
+function mirrorName(n){const tk=n.split(/([\s_\-.]+)/);for(let i=0;i<tk.length;i++){for(const [a,b] of SIDES){if(tk[i]===a){const c=tk.slice();c[i]=b;return [c.join(''),a,b];}if(tk[i]===b){const c=tk.slice();c[i]=a;return [c.join(''),b,a];}}}return null;}
+/* ---------- análise ---------- */
+const S={parts:[],groups:[],sel:{},issues:[],posed:false,focus:-1,explode:0,yaw:-0.7,pitch:0.55,zoom:1,busy:false};
+function analyze(){const ps=S.parts;ps.forEach((p,i)=>{p.i=i;p.col=COLS[i%COLS.length];p.g=-1;p.flags=[];p.band=0;});const n=ps.length;const iss=[];
+  /* montadas ou espalhadas */
+  let touch=0;for(const a of ps){if(ps.some(b=>b!==a&&bbGap(a,b)<=0.6))touch++;}
+  S.posed=n>1&&touch/n>=0.5;
+  /* variantes: pai (union-find) */
+  const par=ps.map((_,i)=>i);const f=i=>par[i]===i?i:(par[i]=f(par[i]));const uni=(a,b)=>{par[f(a)]=f(b);};const why={};
+  const keys=ps.map(p=>vkey(norm(p.name)));const byK={};keys.forEach((k,i)=>{if(k)(byK[k]=byK[k]||[]).push(i);});
+  Object.values(byK).forEach(l=>{if(l.length>1)l.slice(1).forEach(j=>{uni(l[0],j);why[f(j)]='nome';});});
+  const inter=[];
+  if(n>1&&n<=150){for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const A=ps[a],B=ps[b];if(bbGap(A,B)>0)continue;const iou=bbIoU(A,B);if(iou<0.02)continue;
+      const fab=fracIn(A,B),fba=fracIn(B,A);
+      if((fab>0.35&&fba>0.35)||(iou>0.55&&Math.max(fab,fba)>0.25&&Math.min(A.size,B.size)/Math.max(A.size,B.size)>0.5)){uni(a,b);}
+      else if(Math.max(fab,fba)>0.12)inter.push([a,b,Math.max(fab,fba)]);}}
+  const gm={};ps.forEach((p,i)=>{const r=f(i);(gm[r]=gm[r]||[]).push(i);});
+  S.groups=Object.values(gm).filter(l=>l.length>1);
+  S.groups.forEach((l,gi)=>{l.forEach(i=>ps[i].g=gi);if(S.sel[gi]==null||!l.includes(S.sel[gi]))S.sel[gi]=l[0];});
+  const sameG=(a,b)=>ps[a].g>=0&&ps[a].g===ps[b].g;
+  /* escala */
+  const sizes=ps.map(p=>p.size).sort((a,b)=>a-b);const med=sizes[Math.floor(sizes.length/2)]||1;
+  const bands=[[25.4,'polegadas (×25,4)'],[10,'centímetros (×10)'],[1/25.4,'escala 25,4× maior'],[1/10,'escala 10× maior']];
+  /* soltas */
+  const loose=[];if(S.posed){ps.forEach((p,i)=>{const others=ps.filter((q,j)=>j!==i&&!sameG(i,j));if(!others.length)return;const g=Math.min(...others.map(q=>bbGap(p,q)));if(g>1.0){loose.push(i);p.flags.push('solta');}});}
+  ps.forEach((p,i)=>{if(n<2)return;const r=med/p.size;for(const [b,lab] of bands){if(Math.abs(r/b-1)<0.12){const strong=loose.includes(i)||(!S.posed&&n>=3&&p.d.every(d=>d<4));p.flags.push('escala');p.band=1;
+        iss.push({lv:strong?'bad':'warn',ic:strong?'❌':'⚠️',tx:t('Escala suspeita')+': <b>'+esc(p.name)+'</b> '+(r>1?t('está ~'+fmt(r,1)+'× menor que as outras'):t('está ~'+fmt(1/r,1)+'× maior que as outras'))+'.',sm:t('Pode ter sido exportada em')+' '+t(lab)+'. '+(r>1?t('Se não for um pino ou detalhe pequeno, imprima com escala')+' '+fmt(r*100,0)+'%.':t('Confira antes de imprimir.')),p:[i]});break;}}
+    const big=Math.max(...p.d);if(p.band){}else if(big>1500){iss.push({lv:'bad',ic:'❌',tx:'<b>'+esc(p.name)+'</b> '+t('tem')+' '+fmt(big,0)+' mm: '+t('grande demais para uma peça.'),sm:t('Provavelmente foi exportada em outra unidade (ex.: escala 10× ou 25,4×).'),p:[i]});p.flags.push('escala');}
+    else if(big<0.8){iss.push({lv:'bad',ic:'❌',tx:'<b>'+esc(p.name)+'</b> '+t('tem menos de 1 mm.'),sm:t('Pode estar em metros ou polegadas. Confira a escala.'),p:[i]});p.flags.push('escala');}});
+  /* variantes */
+  S.groups.forEach((l,gi)=>{const nmz=l.map(i=>'<b>'+esc(ps[i].name)+'</b>').join(', ');l.forEach(i=>ps[i].flags.push('opção'));
+    iss.push({lv:'warn',ic:'🔀',tx:t('Achei')+' '+l.length+' '+t('opções para a mesma parte')+': '+nmz+'.',sm:t('Não imprima todas juntas: escolha uma. Toque para ver cada opção montada.'),grp:gi,p:l});});
+  /* atravessando */
+  inter.forEach(([a,b,fr])=>{if(sameG(a,b))return;ps[a].flags.push('atravessa');ps[b].flags.push('atravessa');
+    iss.push({lv:fr>0.3?'bad':'warn',ic:fr>0.3?'❌':'⚠️',tx:'<b>'+esc(ps[a].name)+'</b> '+t('e')+' <b>'+esc(ps[b].name)+'</b> '+t('entram uma na outra')+' ('+fmt(fr*100,0)+'%).',sm:t('Pode ser peça em escala diferente, fora do lugar ou uma opção repetida.'),p:[a,b]});});
+  /* soltas */
+  loose.forEach(i=>{if(ps[i].g>=0&&S.sel[ps[i].g]!==i)return;iss.push({lv:'warn',ic:'🧲',tx:'<b>'+esc(ps[i].name)+'</b> '+t('não encosta em nenhuma outra peça.'),sm:t('Pode estar faltando uma peça no meio ou ela veio fora do lugar.'),p:[i]});});
+  /* numeração faltando */
+  const seq={};ps.forEach(p=>{const nn=norm(p.name);if(vkey(nn))return;const m=nn.match(/^(.*?)[\s_\-.#(]*(\d{1,3})\)?$/);if(m)(seq[m[1]]=seq[m[1]]||[]).push(+m[2]);});
+  Object.entries(seq).forEach(([b,nums])=>{const u=[...new Set(nums)].sort((a,c)=>a-c);if(u.length<2)return;const lo=u[0],hi=u[u.length-1];if(hi-lo+1>u.length*2||hi>80)return;
+    const miss=[];for(let k=Math.max(1,lo);k<=hi;k++)if(!u.includes(k))miss.push(k);if(miss.length)iss.push({lv:'bad',ic:'🧩',tx:t('Numeração pula')+': '+t('falta')+' <b>'+esc((b||t('peça'))+' '+miss.map(x=>String(x).padStart(String(hi).length>1&&String(u[0]).startsWith('0')?2:String(x).length,'0')).join(', '))+'</b>.',sm:t('Confira se o autor esqueceu de mandar essa peça.')});});
+  /* esquerda/direita */
+  const names=new Set(ps.map(p=>norm(p.name)));const seen=new Set();
+  ps.forEach(p=>{const nn=norm(p.name);const mr=mirrorName(nn);if(!mr||seen.has(nn))return;seen.add(nn);seen.add(mr[0]);if(!names.has(mr[0])){
+      const solo=ps.some(q=>norm(q.name).includes('espelh')||norm(q.name).includes('mirror'));if(!solo)iss.push({lv:'warn',ic:'↔️',tx:t('Tem')+' <b>'+esc(p.name)+'</b> '+t('mas não achei o lado')+' <b>'+t(FULL[mr[2]]||mr[2])+'</b>.',sm:t('Se o modelo precisa dos dois lados, pode estar faltando (ou é para espelhar no fatiador).'),p:[p.i]});}});
+  /* resumo */
+  const head=[];
+  if(n===1)head.push({lv:'ok',ic:'ℹ️',tx:t('Só 1 peça carregada.'),sm:t('Adicione as outras peças (ou o 3MF completo) para conferir a montagem.')});
+  else if(S.posed)head.push({lv:'ok',ic:'✅',tx:n+' '+t('peças montadas na posição original.'),sm:t('Gire a montagem com o dedo/mouse e use "Separar peças" para ver por dentro.')});
+  else head.push({lv:'warn',ic:'📦',tx:t('As peças vieram espalhadas (posição de impressão), não na posição de montagem.'),sm:t('Por isso não dá para montar sozinho. Conferi medidas, escala, nomes e opções.')});
+  const bad=iss.filter(x=>x.lv==='bad').length,warn=iss.filter(x=>x.lv==='warn').length;
+  if(n>1&&!iss.length)head.push({lv:'ok',ic:'👍',tx:t('Nada de estranho encontrado.'),sm:t('Escala, opções, peças soltas e numeração conferidas.')});
+  S.issues=head.concat(iss.sort((a,b)=>(a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)));S.count={bad,warn};}
+const active=p=>p.g<0||S.sel[p.g]===p.i;
+function asmBox(){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],any=false;S.parts.forEach(p=>{if(!active(p))return;any=true;for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p.mn[k]);mx[k]=Math.max(mx[k],p.mx[k]);}});return any?{mn,mx,d:[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]]}:null;}
+/* ---------- desenho ---------- */
+let host=null,headF=null;
+function hex(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16));}
+function draw(){const cv=$i('mtCv');if(!cv)return;const R=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*R;cv.height=H*R;const x=cv.getContext('2d');x.setTransform(R,0,0,R,0,0);x.clearRect(0,0,W,H);
+  const B=asmBox();if(!B){x.fillStyle='rgba(128,128,128,.7)';x.font='14px system-ui';x.textAlign='center';x.fillText(t('Escolha o 3MF ou várias STL para montar'),W/2,H/2);return;}
+  const c=[(B.mn[0]+B.mx[0])/2,(B.mn[1]+B.mx[1])/2,(B.mn[2]+B.mx[2])/2];const cy=Math.cos(S.yaw),sy=Math.sin(S.yaw),cp=Math.cos(S.pitch),sp=Math.sin(S.pitch);
+  const diag=Math.hypot(...B.d)*(1+S.explode*0.9)||1;const sc=Math.min(W,H)*0.82/diag*S.zoom;const ox=W/2,oy=H/2;
+  const act=S.parts.filter(active);const tot=act.reduce((s,p)=>s+p.P.length/9,0);const budget=90000;const L=[];
+  for(const p of act){const P=p.P,nt=P.length/9,step=Math.max(1,Math.ceil(tot/budget));const pc=[(p.mn[0]+p.mx[0])/2-c[0],(p.mn[1]+p.mx[1])/2-c[1],(p.mn[2]+p.mx[2])/2-c[2]];const ex=S.explode*1.2;const off=[pc[0]*ex,pc[1]*ex,pc[2]*ex];
+    const col=hex(p.col);const dim=S.focus>=0&&S.focus!==p.i;const sg=p.flip?-1:1;
+    for(let tI=0;tI<nt;tI+=step){const o=tI*9;const V=[];for(let k=0;k<3;k++){const X=P[o+k*3]-c[0]+off[0],Y=P[o+k*3+1]-c[1]+off[1],Z=P[o+k*3+2]-c[2]+off[2];const xr=X*cy-Y*sy,yr=X*sy+Y*cy;V.push([xr,Z*cp+yr*sp,yr*cp-Z*sp]);}
+      const ux=V[1][0]-V[0][0],uy=V[1][1]-V[0][1],uz=V[1][2]-V[0][2],vx=V[2][0]-V[0][0],vy=V[2][1]-V[0][1],vz=V[2][2]-V[0][2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz);if(!l)continue;nx*=sg/l;ny*=sg/l;nz*=sg/l;
+      /* sistema: x direita, y cima, z profundidade (maior = longe) -> normal visível se nz<0 quando orientação é dextrógira; usa ambos com sombreamento pelo módulo */
+      const facing=-nz;if(facing<-0.02)continue;const sh=Math.max(.28,Math.min(1,.42+.45*facing+.25*ny));
+      L.push([(V[0][2]+V[1][2]+V[2][2]),V,col,sh,dim]);}}
+  L.sort((a,b)=>b[0]-a[0]);
+  for(const [d,V,col,sh,dim] of L){x.beginPath();x.moveTo(ox+V[0][0]*sc,oy-V[0][1]*sc);x.lineTo(ox+V[1][0]*sc,oy-V[1][1]*sc);x.lineTo(ox+V[2][0]*sc,oy-V[2][1]*sc);x.closePath();
+    x.fillStyle=dim?'rgba('+col.map(v=>Math.round(v*sh*0.5+60)).join(',')+',0.35)':'rgb('+col.map(v=>Math.round(v*sh)).join(',')+')';x.fill();if(!dim){x.strokeStyle=x.fillStyle;x.lineWidth=.6;x.stroke();}}}
+/* ---------- tela ---------- */
+function ui(){if(!host)return;const ps=S.parts,pro=isPro(),left=Math.max(0,3-used());const B=asmBox();
+  const rep=S.issues.map((it,k)=>'<div class="mt-it '+it.lv+'" data-iss="'+k+'"><span>'+it.ic+'</span><div style="flex:1">'+it.tx+(it.sm?'<small>'+it.sm+'</small>':'')+
+     (it.grp!=null?'<div class="oc-chips" style="margin:8px 0 0">'+S.groups[it.grp].map(i=>'<button type="button" class="oc-chip'+(S.sel[it.grp]===i?' on':'')+'" data-g="'+it.grp+'" data-gi="'+i+'">'+esc(ps[i].name)+'</button>').join('')+'</div>':'')+'</div></div>').join('');
+  host.innerHTML=headF('Conferir montagem','Monte o 3MF ou várias STL e descubra antes de imprimir se tem peça faltando, escala errada ou opções repetidas.',1)+
+  '<div class="mt-grid"><section class="card"><label class="oc-drop" id="mtDrop"><span class="oc-ic">🧩</span><span style="flex:1"><b>'+(ps.length?ps.length+' '+t(ps.length>1?'peças carregadas':'peça carregada'):t('Escolher 3MF ou várias STL/OBJ'))+'</b><small>'+(ps.length?t('Pode adicionar mais peças a esta conferência'):t('Selecione várias de uma vez · o arquivo não sai do seu aparelho'))+'</small></span><input id="mtF" type="file" accept=".stl,.3mf,.obj" multiple hidden><span class="btn sec" style="flex:none;padding:9px 14px">'+t(ps.length?'Adicionar':'Escolher')+'</span></label>'+
+  '<div class="mt-vw"><canvas id="mtCv" aria-label="'+t('Montagem 3D (arraste para girar)')+'"></canvas>'+(B?'<div class="mt-dim">'+(S.posed||ps.length===1?t('Montado')+': '+fmt(B.d[0],0)+' × '+fmt(B.d[1],0)+' × '+fmt(B.d[2],0)+' mm':t('Peças espalhadas na mesa'))+'</div>':'')+
+  '<div class="mt-bt"><button type="button" class="oc-chip" data-vw="3d">3D</button><button type="button" class="oc-chip" data-vw="fr">'+t('Frente')+'</button><button type="button" class="oc-chip" data-vw="ld">'+t('Lado')+'</button><button type="button" class="oc-chip" data-vw="ci">'+t('Cima')+'</button></div></div>'+
+  (ps.length>1?'<div class="mt-ctl"><span>↔️ '+t('Separar peças')+'</span><input type="range" id="mtEx" min="0" max="1" step="0.02" value="'+S.explode+'" aria-label="'+t('Separar peças')+'"><button type="button" class="oc-chip" data-act="zin">＋</button><button type="button" class="oc-chip" data-act="zout">－</button>'+(ps.length?'<button type="button" class="oc-chip" data-act="new">🗑️ '+t('Nova conferência')+'</button>':'')+'</div>':(ps.length?'<div class="mt-ctl"><button type="button" class="oc-chip" data-act="new">🗑️ '+t('Nova conferência')+'</button></div>':''))+
+  '<p class="oc-hint">'+t('Arraste para girar · toque numa peça da lista para destacar. A conferência é automática e pode não pegar tudo (ex.: peça faltando que não deixa pista).')+'</p></section>'+
+  '<div style="display:flex;flex-direction:column;gap:16px">'+
+  '<section class="card"><h2>'+t('Relatório')+'</h2>'+(ps.length?'<div class="mt-rep">'+rep+'</div>':'<p class="oc-hint">'+t('Escolha os arquivos para ver o relatório.')+'</p>')+'<div class="oc-lim">'+(pro?t('Completo: conferências ilimitadas'):t('Grátis')+': '+left+' '+t('de 3 conferências restantes este mês')+' · '+t('Completo: ilimitado'))+'</div></section>'+
+  (ps.length?'<section class="card"><h2>'+t('Peças')+' ('+ps.length+')</h2><div class="mt-ls">'+ps.map(p=>'<button type="button" class="mt-p'+(S.focus===p.i?' on':'')+(active(p)?'':' off')+'" data-pi="'+p.i+'"><span class="dot" style="background:'+p.col+'"></span><span class="nm" title="'+esc(p.name)+'">'+esc(p.name)+'</span><span class="dm">'+fmt(p.d[0],1)+' × '+fmt(p.d[1],1)+' × '+fmt(p.d[2],1)+'</span>'+(p.flags.length?'<span title="'+esc(p.flags.join(', '))+'">'+(p.flags.includes('escala')||p.flags.includes('atravessa')?'❌':p.flags.includes('opção')?'🔀':'⚠️')+'</span>':'<span>✅</span>')+'</button>').join('')+'</div></section>':'')+
+  '<section class="card"><h2>🔒 '+t('No Completo')+' <span class="oc-hint" style="font-weight:500">· '+t('em breve')+'</span></h2><div class="mt-lock"><div>📦 <b>'+t('Exportar 3MF')+'</b> '+t('montado ou separado com a opção escolhida')+'</div><div>📏 <b>'+t('Corrigir escala')+'</b> '+t('com 1 clique')+'</div><div>✋ <b>'+t('Encaixar à mão')+'</b> '+t('peças que vieram soltas')+'</div><div>📄 <b>'+t('Relatório para baixar')+'</b> '+t('e mandar para o cliente ou autor')+'</div><div>♾️ <b>'+t('Conferências ilimitadas')+'</b></div></div></section></div></div>';
+  bind();requestAnimationFrame(draw);}
+function bind(){const bk=host.querySelector('.tl-back');if(bk)bk.onclick=()=>window.lxTool&&window.lxTool('hub');
+  const f=$i('mtF'),dr=$i('mtDrop');f.onchange=()=>{if(f.files.length)load([...f.files]);};
+  ['dragover','dragenter'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.add('over');}));['dragleave','drop'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.remove('over');}));dr.addEventListener('drop',ev=>{const fl=[...ev.dataTransfer.files];if(fl.length)load(fl);});
+  host.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.sel[+b.dataset.g]=+b.dataset.gi;S.focus=-1;analyze();ui();});
+  host.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pi;const p=S.parts[i];if(p.g>=0&&S.sel[p.g]!==i){S.sel[p.g]=i;analyze();}S.focus=S.focus===i?-1:i;ui();});
+  host.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{const v=b.dataset.vw;if(v==='3d'){S.yaw=-0.7;S.pitch=0.55;}else if(v==='fr'){S.yaw=0;S.pitch=0;}else if(v==='ld'){S.yaw=-Math.PI/2;S.pitch=0;}else{S.yaw=0;S.pitch=Math.PI/2-0.001;}draw();});
+  host.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.act;if(a==='zin'){S.zoom=Math.min(6,S.zoom*1.25);draw();}else if(a==='zout'){S.zoom=Math.max(0.3,S.zoom/1.25);draw();}else if(a==='new'){S.parts=[];S.groups=[];S.sel={};S.issues=[];S.focus=-1;S.explode=0;S.zoom=1;ui();}});
+  const ex=$i('mtEx');if(ex)ex.oninput=()=>{S.explode=+ex.value;draw();};
+  const cv=$i('mtCv');let drag=null;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,S.yaw,S.pitch];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';};
+  cv.onpointermove=e=>{if(!drag)return;S.yaw=drag[2]+(e.clientX-drag[0])*0.01;S.pitch=Math.max(-1.55,Math.min(1.55,drag[3]+(e.clientY-drag[1])*0.01));if(!cv._r){cv._r=1;requestAnimationFrame(()=>{cv._r=0;draw();});}};
+  cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor='';};
+  cv.onwheel=e=>{if(!S.parts.length)return;e.preventDefault();S.zoom=Math.max(0.3,Math.min(6,S.zoom*(e.deltaY<0?1.12:1/1.12)));draw();};}
+async function load(files){if(S.busy)return;const fresh=!S.parts.length;
+  if(fresh&&!isPro()&&used()>=3){try{if(typeof promoPop==='function'){promoPop(true);return;}}catch(e){}tst(t('Você já usou as 3 conferências grátis deste mês.'));return;}
+  const tot=files.reduce((s,f)=>s+f.size,0);if(tot>300*1024*1024){tst(t('Arquivos grandes demais (máx. 300 MB no total).'));return;}
+  if(S.parts.length+files.length>150){tst(t('Máximo de 150 peças por conferência.'));return;}
+  S.busy=true;tst(t('Lendo e montando…'));const M=window.lxMesh;let added=0,fail=[];
+  for(const file of files){const ext=(file.name.split('.').pop()||'').toLowerCase();try{const buf=await file.arrayBuffer();
+      if(ext==='3mf'){const l=await parts3MF(buf,file.name);l.forEach(p=>{if(p.P.length>=9){S.parts.push(p);added++;}});}
+      else if(ext==='stl'||ext==='obj'){const P=ext==='stl'?M.parseSTL(buf):M.parseOBJ(new TextDecoder().decode(buf));if(P&&P.length>=9){S.parts.push({name:file.name.replace(/\.(stl|obj)$/i,''),P,src:file.name});added++;}else fail.push(file.name);}
+      else fail.push(file.name);}catch(e){console.error(e);fail.push(file.name);}}
+  if(!added){S.busy=false;tst(t('Não encontrei peças nesses arquivos.'));return;}
+  if(fresh&&!isPro())addUse();
+  await new Promise(r=>setTimeout(r,20));
+  S.parts.forEach(p=>{if(!p.mn)geo(p);});
+  try{analyze();}catch(e){console.error(e);}
+  S.busy=false;S.focus=-1;ui();if(fail.length)tst(t('Não consegui ler')+': '+fail.slice(0,3).join(', '));}
+window.lxMont=(el,hf)=>{host=el;headF=hf;if(S.parts.length&&!S.issues.length)analyze();ui();};
+window.addEventListener('resize',()=>{if(host&&host.isConnected&&$i('mtCv'))draw();});
+}catch(e){console.error(e)}})();
+</script>
+<!--MONT-END-->
 <!--TOOLS-BEGIN--> <!-- Ferramentas: escala, mix de tintas, problemas de impressão, orçamento prévio pelo arquivo -->
 <style id="toolsCss">
 #modeTool .tl-hd{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
@@ -2488,6 +2709,7 @@ const nm=v=>{v=String(v||'').replace(/\s/g,'').replace(',','.');const n=parseFlo
 let sec,tab,view='hub';
 const TOOLS=[
  ['orc','📐','Orçamento prévio pelo arquivo','Jogue o STL ou 3MF e veja gramas, tempo e preço, sem fatiador.','lim','3 por mês grátis'],
+ ['mon','🧩','Conferir montagem','Monte o 3MF ou várias STL e veja medidas, peças faltando, escala errada e opções de cabeça/corpo.','lim','3 por mês grátis'],
  ['esc','📏','Escala','Descubra a escala (%) para imprimir no tamanho certo ou caber na mesa.','free','Grátis'],
  ['tin','🎨','Mix de tintas','Escolha a cor que quer e veja a receita com as tintas que você tem.','free','Grátis'],
  ['prb','🛠️','Problemas de impressão','Fios, warping, camada solta, bolhas… descubra a causa e como resolver.','free','Grátis'],
@@ -2517,6 +2739,7 @@ function head(title,sub,back){return (back?'<button type="button" class="tl-back
 function render(){
   if(view==='hub'){sec.innerHTML=head('Ferramentas','Tudo para preparar, personalizar e vender suas peças, no celular ou no computador.')+'<div class="tl-grid">'+TOOLS.map(([k,e,n,d,b,bl])=>'<button type="button" class="tl-c" data-v="'+k+'"'+(b==='soon'?' disabled':'')+'><span class="ic">'+e+'</span><b>'+t(n)+'</b><p>'+t(d)+'</p><span class="tl-bd '+b+'">'+t(bl)+'</span></button>').join('')+'</div>';}
   else if(view==='esc')renderEsc();else if(view==='tin')renderTin();else if(view==='prb')renderPrb();else if(view==='orc'){if(window.lxOrc)window.lxOrc(sec,head);else{view='hub';render();return;}}
+  else if(view==='mon'){if(window.lxMont)window.lxMont(sec,head);else{view='hub';render();return;}}
   else{view='hub';render();return;}
   window.lxToolView=view;try{document.dispatchEvent(new Event('lxsync'))}catch(e){}
   sec.querySelectorAll('[data-v]').forEach(b=>{if(b.tagName==='BUTTON'&&!b.disabled)b.onclick=()=>open(b.dataset.v);});}
@@ -2780,11 +3003,11 @@ html.ss-natal .upd.show{margin-top:34px;border-radius:14px}
 </style>
 <script>
 (()=>{try{
-  const I={"fdm": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "res": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "ges": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "pro": ["M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17z"], "doe": ["M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3 4.6 4.6 0 0 1 9 3c-2 4.6-9 9-9 9z", "M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3z"], "ins": ["M4 15v4h16v-4M12 3v12M8 11l4 4 4-4", "M4 15v4h16v-4z"], "Filamento": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "Resina": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "Lote": ["M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5", "M12 3 3 7.5l9 4.5 9-4.5z"], "Inicio": ["M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", "M9 21v-6h6v6z"], "Pedidos": ["M8 3h8v4H8zM6 5H5v16h14V5h-1M9 12h6M9 16h4", "M8 3h8v4H8z"], "Clientes": ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3 3 0 0 1 0 6M18 14c2.5.6 4 2.8 4 6", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"], "Catalogo": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"], "Estoque": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "Impressoras": ["M4 3h16v18H4zM4 8h16M10 8v3l2 2 2-2V8M8 17h8", "M8 15h8v3H8z"], "Manutencao": ["M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3z", "M14.5 6.5a4 4 0 0 0 5 5 4 4 0 0 0-5-5z"], "Financeiro": ["M3 20h18M6 16v-4M11 16V8M16 16v-6", "M9.5 8h3v8h-3z"], "Loja": ["M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-5h6v5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0", "M9 20v-5h6v5z"], "Personalizar": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM13.5 7.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "Backup": ["M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18zM12 11v6M9.5 13.5 12 11l2.5 2.5", "M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"], "Pecas": ["M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1", "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"], "Gastos": ["M3 7h18v12H3zM3 11h18M7 15h4", "M3 7h18v4H3z"], "Sup": ["M4 5h16v11H9l-5 4zM8 10h8M8 13h5", "M4 5h16v11H9l-5 4z"], "orc": ["M4 20 20 4M7 20H4v-3M14 4h6v6M8 12l4 4", "M4 20 20 4l-3 0-13 13z"], "esc": ["M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2", "M3 17 17 3l4 4L7 21z"], "tin": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "prb": ["M12 3 2 20h20zM12 9v5M12 17v.5", "M12 3 2 20h20z"], "hub": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"]};
+  const I={"fdm": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "res": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "ges": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "pro": ["M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17z"], "doe": ["M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3 4.6 4.6 0 0 1 9 3c-2 4.6-9 9-9 9z", "M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3z"], "ins": ["M4 15v4h16v-4M12 3v12M8 11l4 4 4-4", "M4 15v4h16v-4z"], "Filamento": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "Resina": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "Lote": ["M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5", "M12 3 3 7.5l9 4.5 9-4.5z"], "Inicio": ["M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", "M9 21v-6h6v6z"], "Pedidos": ["M8 3h8v4H8zM6 5H5v16h14V5h-1M9 12h6M9 16h4", "M8 3h8v4H8z"], "Clientes": ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3 3 0 0 1 0 6M18 14c2.5.6 4 2.8 4 6", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"], "Catalogo": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"], "Estoque": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "Impressoras": ["M4 3h16v18H4zM4 8h16M10 8v3l2 2 2-2V8M8 17h8", "M8 15h8v3H8z"], "Manutencao": ["M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3z", "M14.5 6.5a4 4 0 0 0 5 5 4 4 0 0 0-5-5z"], "Financeiro": ["M3 20h18M6 16v-4M11 16V8M16 16v-6", "M9.5 8h3v8h-3z"], "Loja": ["M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-5h6v5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0", "M9 20v-5h6v5z"], "Personalizar": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM13.5 7.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "Backup": ["M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18zM12 11v6M9.5 13.5 12 11l2.5 2.5", "M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"], "Pecas": ["M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1", "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"], "Gastos": ["M3 7h18v12H3zM3 11h18M7 15h4", "M3 7h18v4H3z"], "Sup": ["M4 5h16v11H9l-5 4zM8 10h8M8 13h5", "M4 5h16v11H9l-5 4z"], "orc": ["M4 20 20 4M7 20H4v-3M14 4h6v6M8 12l4 4", "M4 20 20 4l-3 0-13 13z"], "mon": ["M9 3h6v4H9zM5 9h6v6H5zM13 9h6v6h-6zM9 17h6v4H9z", "M5 9h6v6H5z"], "esc": ["M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2", "M3 17 17 3l4 4L7 21z"], "tin": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "prb": ["M12 3 2 20h20zM12 9v5M12 17v.5", "M12 3 2 20h20z"], "hub": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"]};
   const ic=k=>'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="'+I[k][1]+'" fill="currentColor" opacity=".22"/><path d="'+I[k][0]+'" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   /* [tab, ícone, rótulo, tipo] tipo: t=aba normal, l=lote, c=só no Completo (abre a Gestão), k=palavras para achar a sub-aba */
   const MAP=[['Calcular',[['tabFdm','fdm'],['tabRes','res'],['@lote','Lote','Lote e preço por unidade']]],
-    ['Ferramentas',[['@tool','orc','Orçamento prévio','orc'],['@tool','esc','Escala','esc'],['@tool','tin','Mix de tintas','tin'],['@tool','prb','Problemas de impressão','prb'],['@tool','hub','Todas as ferramentas','hub']]],
+    ['Ferramentas',[['@tool','orc','Orçamento prévio','orc'],['@tool','mon','Conferir montagem','mon'],['@tool','esc','Escala','esc'],['@tool','tin','Mix de tintas','tin'],['@tool','prb','Problemas de impressão','prb'],['@tool','hub','Todas as ferramentas','hub']]],
     ['Gestão',[['@c','Inicio','Início',['Início','Inicio','Painel','Resumo']],['@c','Pedidos','Pedidos',['Pedido']],['@c','Clientes','Clientes',['Cliente']],['@c','Catalogo','Catálogo',['Catálogo','Catalogo','Vitrine']],['@c','Estoque','Estoque',['Estoque']],['@c','Impressoras','Impressoras',['Impressora']],['@c','Pecas','Peças e insumos',['Peças','Pecas','insumo']],['@c','Manutencao','Manutenção',['Manuten']],['@c','Financeiro','Financeiro',['Financ']]]],
     ['Minha conta',[['@c','Loja','Minha loja e PIX',['Loja','PIX']],['@c','Personalizar','Personalizar',['Personaliz']],['@c','Backup','Backup',['Backup']],['tabPro','pro'],['tabDoe','doe'],['tabIns','ins']]]];
   const P=()=>{try{return typeof PRO!=='undefined'?PRO:null;}catch(e){return null;}};
