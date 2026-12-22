@@ -32,5 +32,17 @@
       "por": 108,
       "on": true
     }
-  ]
+  ],
+  "conv": {
+    "nome": "Só Conversor",
+    "meses": 1,
+    "de": 9.9,
+    "por": 4.9,
+    "on": true
+  },
+  "indique": {
+    "on": true,
+    "voce": 30,
+    "amigo": 7
+  }
 }

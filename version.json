@@ -1,9 +1,9 @@
 {
-  "version": "1.5.7",
-  "notas": "Fundo novo com ícones 3D (estilo WhatsApp) para todos. No Completo, dá para trocar em Personalizar.",
+  "version": "1.6.0",
+  "notas": "Estúdio 3D e Mix de filamento no Completo, plano Só Conversor e Indique e ganhe.",
   "aviso": {
-    "id": "ferramentas-2026-12e",
-    "titulo": "🧰 Novidades no Lucra3D!",
-    "texto": "Novas ferramentas: Conversor 3MF (leva projetos do MakerWorld/Bambu para a Snapmaker U1, Creator 5 e mais 500 impressoras, 3 por mês grátis), Separador 3MF (uma mesa por cor, 3MF ou STL por cor) e Geradores (chaveiro com nome, letreiro de mesa e placa). Se ainda não apareceu, feche e abra o app de novo."
+    "id": "completo-2026-12f",
+    "titulo": "⭐ Novidades no Lucra3D!",
+    "texto": "No Completo: Estúdio 3D (pintar a peça, cortar com encaixe, separar por cor com pinos, juntar peças e separar blocos) e Mix de filamento (degradê, faixas e cores novas misturando camadas do seu estoque). Nos Geradores do Completo: multicolor, lote de nomes e logo a partir de imagem. Novo plano Só Conversor 3MF e o Indique e ganhe: indique um amigo e ganhe dias grátis. Se ainda não apareceu, feche e abra o app de novo."
   }
 }
