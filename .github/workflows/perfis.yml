@@ -1,0 +1,30 @@
+name: Atualizar perfis do Conversor 3MF
+# Toda semana pega os perfis mais novos do OrcaSlicer e regenera a pasta perfis/.
+# Só grava se o autoteste passar (impressoras do foco presentes e lista com tamanho normal).
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  perfis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar perfis do OrcaSlicer
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/OrcaSlicer/OrcaSlicer orca
+          cd orca && git sparse-checkout set resources/profiles/Flashforge resources/profiles/Snapmaker resources/profiles/Creality resources/profiles/Elegoo resources/profiles/Anycubic resources/profiles/Prusa resources/profiles/Qidi resources/profiles/Sovol resources/profiles/Artillery resources/profiles/Voron resources/profiles/BBL resources/profiles/OrcaFilamentLibrary
+          echo "ORCA_REV=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+      - name: Gerar e testar
+        run: |
+          rm -rf /tmp/perfis && python3 tools/perfis/gerar.py orca/resources/profiles /tmp/perfis
+          n=$(python3 -c "import json;print(len(json.load(open('/tmp/perfis/index.json'))['impressoras']))")
+          echo "impressoras: $n"; [ "$n" -ge 300 ] || { echo "ERRO: poucas impressoras ($n)"; exit 1; }
+          rm -rf perfis && cp -r /tmp/perfis perfis
+      - name: Gravar se mudou
+        run: |
+          git config user.name "lucra3d-bot"; git config user.email "lucra3d-bot@users.noreply.github.com"
+          git add perfis
+          if git diff --cached --quiet; then echo "Sem mudanças"; else git commit -m "Perfis do OrcaSlicer atualizados ($ORCA_REV)" && git push; fi

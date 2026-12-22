@@ -1052,6 +1052,10 @@ body.ic-anim #gNav button .ic2 *,body.ic-anim .msub .ic2 *{animation:none!import
         <tr><td>♿ Acessibilidade: modo daltônico, alto contraste, texto maior e menos animação</td><td>✅</td><td>✅</td></tr>
         <tr><td>🧰 Ferramentas: escala, mix de tintas e problemas de impressão</td><td>✅</td><td>✅</td></tr>
         <tr><td>📐 Orçamento prévio pelo arquivo (STL/3MF/OBJ): gramas, tempo e preço sem fatiador</td><td>3 por mês</td><td>✅ Ilimitado</td></tr>
+        <tr><td>🧩 Conferir montagem (3MF ou várias STL): peças faltando, escala e opções</td><td>3 por mês</td><td>✅ Ilimitado</td></tr>
+        <tr><td>🔄 Conversor 3MF: projeto do MakerWorld para Snapmaker U1, Creator 5 e +500 impressoras</td><td>3 por mês</td><td>✅ Ilimitado</td></tr>
+        <tr><td>✂️ Separador 3MF: uma mesa por cor, 3MF ou STL por cor</td><td>✅</td><td>✅ + encaixes</td></tr>
+        <tr><td>✨ Geradores: chaveiro com nome, letreiro de mesa e placa</td><td>✅ Básico</td><td>✅ + logo, multicolor e lote</td></tr>
         <tr><td>📸 Ler print do fatiador: preenche cores, gramas, preço e tempo sozinho</td><td>🔒</td><td>✅</td></tr>
         <tr><td>💸 PIX automático: orçamento e pedido já saem com QR Code e “copia e cola” com o valor certo (e link do cartão)</td><td>🔒</td><td>✅</td></tr>
         <tr><td>🔑 Lote completo: várias impressoras, acessórios pelo valor do pacote e preço para revenda, parceria e fornecedor</td><td>🔒</td><td>✅</td></tr>
@@ -2716,7 +2720,7 @@ function draw(){const cv=$i('mtCv');if(!cv)return;const R=window.devicePixelRati
     for(let tI=0;tI<nt;tI+=step){const o=tI*9;const V=[];for(let k=0;k<3;k++){const X=P[o+k*3]-c[0]+off[0],Y=P[o+k*3+1]-c[1]+off[1],Z=P[o+k*3+2]-c[2]+off[2];const xr=X*cy-Y*sy,yr=X*sy+Y*cy;V.push([xr,Z*cp+yr*sp,yr*cp-Z*sp]);}
       const ux=V[1][0]-V[0][0],uy=V[1][1]-V[0][1],uz=V[1][2]-V[0][2],vx=V[2][0]-V[0][0],vy=V[2][1]-V[0][1],vz=V[2][2]-V[0][2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz);if(!l)continue;nx*=sg/l;ny*=sg/l;nz*=sg/l;
       /* sistema: x direita, y cima, z profundidade (maior = longe) -> normal visível se nz<0 quando orientação é dextrógira; usa ambos com sombreamento pelo módulo */
-      const facing=-nz;if(facing<-0.02)continue;const sh=Math.max(.28,Math.min(1,.42+.45*facing+.25*ny));
+      const facing=nz;if(facing<-0.02)continue;const sh=Math.max(.28,Math.min(1,.42+.45*facing-.25*ny));
       L.push([(V[0][2]+V[1][2]+V[2][2]),V,col,sh,dim]);}}
   L.sort((a,b)=>b[0]-a[0]);
   for(const [d,V,col,sh,dim] of L){x.beginPath();x.moveTo(ox+V[0][0]*sc,oy-V[0][1]*sc);x.lineTo(ox+V[1][0]*sc,oy-V[1][1]*sc);x.lineTo(ox+V[2][0]*sc,oy-V[2][1]*sc);x.closePath();
@@ -2776,6 +2780,472 @@ window.addEventListener('resize',()=>{if(host&&host.isConnected&&$i('mtCv'))draw
 }catch(e){console.error(e)}})();
 </script>
 <!--MONT-END-->
+<!--CONV-BEGIN--> <!-- Conversor 3MF: projeto (Bambu/MakerWorld/Orca) para Snapmaker U1, Creator 5/5 Pro e outras (perfis do OrcaSlicer) -->
+<style id="convCss">
+.cv-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.cv-grid{grid-template-columns:1fr}}
+.cv-src{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cv-sw{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12.5px;background:var(--chip)}
+.cv-sw i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+.cv-foc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.cv-foc{grid-template-columns:1fr}}
+.cv-foc button{border:1.5px solid var(--line);background:var(--chip);color:var(--txt);border-radius:12px;padding:10px;text-align:left;cursor:pointer;font:600 13.5px system-ui}
+.cv-foc button small{display:block;color:var(--mut);font-weight:500;font-size:11.5px;margin-top:2px}
+.cv-foc button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:rgba(255,122,26,.08)}
+.cv-list{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.cv-list button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:8px 10px;font-size:13px;cursor:pointer}
+.cv-list button:hover,.cv-list button.on{background:var(--chip)}
+.cv-list button small{color:var(--mut)}
+.cv-map{display:flex;flex-direction:column;gap:6px}
+.cv-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.cv-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-row select{width:auto!important;min-width:120px;padding:6px 8px!important;font-size:13px!important}
+.cv-slots{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.cv-rep{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+</style>
+<script>
+(()=>{try{
+const t=s=>{try{return typeof T==='function'?T(s):s}catch(e){return s}};
+const $i=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isPro=()=>{try{return typeof PRO!=='undefined'&&!!PRO.active}catch(e){return false}};
+const tst=m=>{try{toast(m)}catch(e){}};
+const LS='calc3d.conv.uso';const ym=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1);};
+const used=()=>{try{const u=JSON.parse(localStorage.getItem(LS)||'{}');return u.m===ym()?u.n:0}catch(e){return 0}};
+const addUse=()=>{try{localStorage.setItem(LS,JSON.stringify({m:ym(),n:used()+1}))}catch(e){}};
+/* ---------- ZIP (ler e gravar) ---------- */
+const CRC=(()=>{const tb=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;tb[n]=c>>>0;}return u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=tb[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};})();
+async function pipe(u8,ts){const st=new Blob([u8]).stream().pipeThrough(ts);return new Uint8Array(await new Response(st).arrayBuffer());}
+async function zipRead(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}if(e<0)throw new Error('zip');
+  let n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true);
+  /* zip64 */ if(p===0xFFFFFFFF||n===0xFFFF){const l=e-20;if(l>=0&&dv.getUint32(l,true)===0x07064b50){const z=Number(dv.getBigUint64(l+8,true));n=Number(dv.getBigUint64(z+32,true));p=Number(dv.getBigUint64(z+48,true));}}
+  const td=new TextDecoder(),out=[];
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true);let cs=dv.getUint32(p+20,true),us=dv.getUint32(p+24,true);const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);let lo=dv.getUint32(p+42,true);
+    const name=td.decode(u.subarray(p+46,p+46+nl));
+    if(cs===0xFFFFFFFF||us===0xFFFFFFFF||lo===0xFFFFFFFF){let q=p+46+nl;const qe=q+xl;while(q<qe){const id=dv.getUint16(q,true),sz=dv.getUint16(q+2,true);if(id===1){let r=q+4;if(us===0xFFFFFFFF){us=Number(dv.getBigUint64(r,true));r+=8;}if(cs===0xFFFFFFFF){cs=Number(dv.getBigUint64(r,true));r+=8;}if(lo===0xFFFFFFFF){lo=Number(dv.getBigUint64(r,true));r+=8;}}q+=4+sz;}}
+    p+=46+nl+xl+cl;const lnl=dv.getUint16(lo+26,true),lxl=dv.getUint16(lo+28,true);out.push({name,meth,data:u.subarray(lo+30+lnl+lxl,lo+30+lnl+lxl+cs)});}
+  const map={};out.forEach(f=>map[f.name]=f);
+  const bin=async name=>{const f=map[name];if(!f)return null;return f.meth===8?await pipe(f.data,new DecompressionStream('deflate-raw')):f.data;};
+  return {names:out.map(f=>f.name),bin,text:async name=>{const b=await bin(name);return b?td.decode(b):null;}};}
+async function zipWrite(files){/* files: [{name,data:Uint8Array,store?}] */const te=new TextEncoder();const parts=[],cen=[];let off=0;
+  for(const f of files){const nm=te.encode(f.name);const crc=CRC(f.data);let comp=f.data,meth=0;if(!f.store&&f.data.length>64){const c=await pipe(f.data,new CompressionStream('deflate-raw'));if(c.length<f.data.length){comp=c;meth=8;}}
+    const big=comp.length>=0xFFFFFFFF||f.data.length>=0xFFFFFFFF||off>=0xFFFFFFFF;if(big)throw new Error('grande');
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,meth,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,comp.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,comp);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,meth,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,comp.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+comp.length;}
+  const cs=cen.reduce((s,a)=>s+a.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'model/3mf'});}
+/* ---------- pintura (mesmo formato do OrcaSlicer/Bambu: hex invertido, nibbles) ---------- */
+function paintDecode(str){const nb=[];for(let i=str.length-1;i>=0;i--){const v=parseInt(str[i],16);if(isNaN(v))return null;nb.push(v);}let p=0;
+  const node=()=>{if(p>=nb.length)throw 0;const code=nb[p++];const sp=code&3;if(sp){const ch=[];for(let k=0;k<=sp;k++)ch.push(node());return {c:code,ch};}
+    let st;if((code&12)===12){const n=nb[p++];if(n===undefined)throw 0;st=n===15?nb[p++]+18:n+3;}else st=code>>2;return {s:st};};
+  try{const r=node();return r;}catch(e){return null;}}
+function paintEncode(tree){const nb=[];const w=n=>{if(n.ch){nb.push(n.c);n.ch.forEach(w);return;}const s=n.s;if(s<3)nb.push(s<<2);else if(s<=17){nb.push(12);nb.push(s-3);}else{nb.push(12);nb.push(15);nb.push(s-18);}};w(tree);
+  let o='';for(let i=nb.length-1;i>=0;i--)o+=nb[i].toString(16).toUpperCase();return o;}
+function paintMap(str,mp,use,area){const tr=paintDecode(str);if(!tr)return str;const w=(n,a)=>{if(n.ch){n.ch.forEach(c=>w(c,a/n.ch.length));return;}if(n.s>0){if(use)use[n.s]=(use[n.s]||0)+a;if(mp)n.s=mp[n.s]||n.s;}};w(tr,area||1);return mp?paintEncode(tr):str;}
+/* ---------- cores ---------- */
+const hex2rgb=h=>{h=String(h||'#888').replace('#','');if(h.length>=6)return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));return [136,136,136];};
+function lab(c){const [r,g,b]=c.map(v=>{v/=255;return v>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92;});let x=(r*0.4124+g*0.3576+b*0.1805)/0.95047,y=r*0.2126+g*0.7152+b*0.0722,z=(r*0.0193+g*0.1192+b*0.9505)/1.08883;const f=v=>v>0.008856?Math.cbrt(v):7.787*v+16/116;x=f(x);y=f(y);z=f(z);return [116*y-16,500*(x-y),200*(y-z)];}
+const dE=(a,b)=>{const p=lab(hex2rgb(a)),q=lab(hex2rgb(b));return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);};
+function autoMap(cols,use,T){const N=cols.length;const m={};if(N<=T){for(let i=1;i<=N;i++)m[i]=i;return m;}
+  let cl=cols.map((c,i)=>({ids:[i+1],rep:i+1,w:use[i+1]||0}));
+  while(cl.length>T){let best=null;for(let a=0;a<cl.length;a++)for(let b=a+1;b<cl.length;b++){const d=dE(cols[cl[a].rep-1],cols[cl[b].rep-1])*(1+Math.min(cl[a].w,cl[b].w)/(cl.reduce((s,c)=>s+c.w,0)||1)*3);if(!best||d<best[0])best=[d,a,b];}
+    const [,a,b]=best;const A=cl[a],B=cl[b];const rep=A.w>=B.w?A.rep:B.rep;cl.splice(b,1);cl[a]={ids:A.ids.concat(B.ids),rep,w:A.w+B.w};}
+  cl.sort((x,y)=>Math.min(...x.ids)-Math.min(...y.ids));cl.forEach((c,k)=>c.ids.forEach(i=>m[i]=k+1));return m;}
+/* ---------- estado ---------- */
+const S={file:null,name:'',z:null,ps:null,info:null,idx:null,tgt:null,tid:'',prof:null,map:{},slots:0,q:'',busy:false,rep:null};
+const PK='calc3d.conv.alvo';try{S.tid=localStorage.getItem(PK)||'';}catch(e){}
+async function loadIndex(){if(S.idx)return S.idx;const r=await fetch('perfis/index.json',{cache:'no-cache'});if(!r.ok)throw new Error('idx');S.idx=(await r.json()).impressoras;return S.idx;}
+async function loadProf(id){const r=await fetch('perfis/m/'+id+'.json');if(!r.ok)throw new Error('perfil');return r.json();}
+const slotsFor=it=>{if(!it)return 4;if(it.ex>1)return it.ex;const n=S.info?S.info.N:4;return Math.max(1,Math.min(n,4));};
+/* ---------- ler projeto ---------- */
+async function readProject(buf,name){const z=await zipRead(buf);let ps=null;try{const tx=await z.text('Metadata/project_settings.config');if(tx)ps=JSON.parse(tx);}catch(e){ps=null;}
+  const ms=await z.text('Metadata/model_settings.config')||'';const models=z.names.filter(n=>/\.model$/i.test(n));
+  const cols=ps&&Array.isArray(ps.filament_colour)?ps.filament_colour.slice():null;
+  let N=cols?cols.length:0;if(!N){let mx=1;ms.replace(/key="extruder"\s+value="(\d+)"/g,(_,v)=>{mx=Math.max(mx,+v);});N=mx;}
+  const colors=cols||Array.from({length:N},(_,i)=>['#FFFFFF','#000000','#E53935','#1E88E5','#43A047','#FDD835','#8E24AA','#FB8C00'][i%8]);
+  const types=ps&&ps.filament_type?ps.filament_type.slice(0,N):Array(N).fill('PLA');
+  /* uso aproximado de cada cor (área pintada + peças) */
+  const use={};let paintTri=0;for(const mf of models){const x=await z.text(mf);if(!x)continue;x.replace(/(paint_color|slic3rpe:mmu_segmentation)="([0-9A-Fa-f]+)"/g,(_,a,v)=>{paintTri++;paintMap(v.toUpperCase(),null,use,1);return '';});}
+  ms.replace(/key="extruder"\s+value="(\d+)"/g,(_,v)=>{use[+v]=(use[+v]||0)+50;});
+  const plates=(ms.match(/<plate>/g)||[]).length||1;
+  const src=ps?(ps.printer_settings_id||ps.printer_model||''):'';
+  const app=((await z.text('3D/3dmodel.model'))||'').match(/name="Application">([^<]*)</);
+  return {z,ps,ms,N,colors,types,use,plates,src,app:app?app[1]:'',paintTri};}
+/* ---------- converter ---------- */
+const CARRY=['layer_height','initial_layer_print_height','wall_loops','top_shell_layers','bottom_shell_layers','top_shell_thickness','bottom_shell_thickness','sparse_infill_density','sparse_infill_pattern','top_surface_pattern','bottom_surface_pattern','internal_solid_infill_pattern','enable_support','support_type','support_style','support_threshold_angle','support_on_build_plate_only','support_top_z_distance','support_bottom_z_distance','support_interface_top_layers','support_interface_bottom_layers','tree_support_branch_angle','tree_support_branch_diameter','brim_type','brim_width','brim_object_gap','seam_position','ironing_type','print_sequence','spiral_mode','fuzzy_skin','fuzzy_skin_thickness','fuzzy_skin_point_distance','only_one_wall_top','detect_thin_wall','raft_layers','independent_support_layer_height','wall_generator','infill_direction','enable_arc_fitting','reduce_infill_retraction','xy_hole_compensation','xy_contour_compensation','skirt_loops','skirt_distance'];
+const META=new Set(['type','name','inherits','from','setting_id','instantiation','include','renamed_from','description','compatible_printers','compatible_printers_condition','compatible_prints','compatible_prints_condition','version','is_custom_defined','filament_id']);
+const FILVAR=new Set(["filament_flow_ratio", "filament_max_volumetric_speed", "filament_max_external_volumetric_speed", "filament_ramming_volumetric_speed", "filament_pre_cooling_temperature", "filament_ramming_travel_time", "filament_ramming_volumetric_speed_nc", "filament_pre_cooling_temperature_nc", "filament_ramming_travel_time_nc", "filament_retract_length_nc", "filament_preheat_temperature_delta", "filament_extruder_variant", "filament_retraction_length", "filament_z_hop", "filament_z_hop_types", "filament_retract_lift_above", "filament_retract_lift_below", "filament_retract_lift_enforce", "filament_retract_restart_extra", "filament_retract_length_toolchange", "filament_retract_restart_extra_toolchange", "filament_retraction_speed", "filament_deretraction_speed", "filament_retraction_minimum_travel", "filament_retract_when_changing_layer", "filament_wipe", "filament_wipe_distance", "filament_retract_before_wipe", "filament_retract_after_wipe", "filament_long_retractions_when_cut", "filament_retraction_distances_when_cut", "long_retractions_when_ec", "retraction_distances_when_ec", "nozzle_temperature_initial_layer", "nozzle_temperature", "filament_flush_volumetric_speed", "filament_flush_temp", "filament_cooling_before_tower", "volumetric_speed_coefficients", "filament_adaptive_volumetric_speed", "filament_ironing_flow", "filament_ironing_spacing", "filament_ironing_inset", "filament_ironing_speed", "enable_pressure_advance", "pressure_advance", "adaptive_pressure_advance", "adaptive_pressure_advance_model", "adaptive_pressure_advance_overhangs", "adaptive_pressure_advance_bridges", "fan_min_speed", "fan_max_speed", "additional_cooling_fan_speed", "filament_minimal_purge_on_wipe_tower", "filament_multitool_ramming", "filament_multitool_ramming_volume", "filament_multitool_ramming_flow", "nozzle_temperature_range_low", "nozzle_temperature_range_high", "activate_air_filtration", "activate_air_filtration_during_print", "activate_air_filtration_on_completion", "during_print_exhaust_fan_speed", "complete_print_exhaust_fan_speed"]);
+const arr=v=>Array.isArray(v)?v:[v];
+const bbox=area=>{const P=arr(area||['0x0','256x0','256x256','0x256']).map(s=>String(s).split('x').map(Number)).filter(p=>p.length===2&&p.every(isFinite));const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);return {x0:Math.min(...xs),y0:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),d:Math.max(...ys)-Math.min(...ys)};};
+const colsOf=n=>{const v=Math.sqrt(n),r=Math.round(v);return Math.max(1,v>r?r+1:r);};
+function normType(tp){tp=String(tp||'PLA').toUpperCase();if(/PLA.*CF/.test(tp))return 'PLA-CF';if(/PETG.*CF|PET.*CF/.test(tp))return 'PETG-CF';if(/PETG|PET/.test(tp))return 'PETG';if(/ASA/.test(tp))return 'ASA';if(/ABS/.test(tp))return 'ABS';if(/TPU|TPE|FLEX/.test(tp))return 'TPU';if(/PVA|BVOH/.test(tp))return 'PVA';if(/PA|NYLON/.test(tp))return 'PA';if(/PC/.test(tp))return 'PC';return 'PLA';}
+function buildConfig(I,prof,map,T){const m=prof.machine,ps=I.ps||{};const nd=parseFloat(arr(m.nozzle_diameter)[0])||0.4;
+  /* processo: altura de camada mais próxima da original, dentro do limite do bico */
+  let lh=parseFloat(ps.layer_height)||0.2;lh=Math.min(Math.max(lh,nd*0.2),nd*0.75);
+  const dfl=m.default_print_profile||'';const ps2=prof.processes.slice().sort((a,b)=>(Math.abs(a.lh-lh)-Math.abs(b.lh-lh))||((a.name===dfl?0:1)-(b.name===dfl?0:1))||(b.lh-a.lh));let proc=ps2[0];
+  const cfg={};const put=o=>{for(const k in o)if(!META.has(k))cfg[k]=o[k];};put(m);put(proc.cfg);
+  const carried=[];CARRY.forEach(k=>{if(ps[k]!==undefined&&proc.cfg[k]!==undefined&&JSON.stringify(ps[k])!==JSON.stringify(proc.cfg[k])){if(Array.isArray(proc.cfg[k])!==Array.isArray(ps[k]))return;cfg[k]=ps[k];carried.push(k);}});
+  if(carried.includes('layer_height'))cfg.layer_height=String(Math.min(Math.max(parseFloat(ps.layer_height),nd*0.2),nd*0.75));
+  /* filamentos: 1 por posição de destino */
+  const slots=[];for(let s=1;s<=T;s++){const ids=Object.keys(map).filter(k=>map[k]===s).map(Number);if(!ids.length)continue;const rep=ids.reduce((a,b)=>(I.use[b]||0)>(I.use[a]||0)?b:a,ids[0]);slots.push({s,rep,ids});}
+  /* renumerar posições usadas (sem buracos) */
+  const ren={};slots.forEach((x,k)=>ren[x.s]=k+1);const finalMap={};Object.keys(map).forEach(k=>finalMap[k]=ren[map[k]]);
+  const F=slots.map(x=>{const tp=normType(I.types[x.rep-1]);const f=prof.filaments[tp]||prof.filaments.PLA;return {f,tp,col:I.colors[x.rep-1]||'#FFFFFF'};});
+  const keys=new Set();F.forEach(o=>Object.keys(o.f.cfg).forEach(k=>{if(!META.has(k))keys.add(k);}));
+  const selfIdx=[],variants=[];F.forEach((o,i)=>{const V=arr(o.f.cfg.filament_extruder_variant||['Direct Drive Standard']);V.forEach(v=>{selfIdx.push(i+1);variants.push(v);});});
+  keys.forEach(k=>{if(k==='filament_extruder_variant')return;const out=[];F.forEach(o=>{const V=arr(o.f.cfg.filament_extruder_variant||['Direct Drive Standard']).length;let v=o.f.cfg[k];if(v===undefined){const ot=F.find(x=>x.f.cfg[k]!==undefined);v=ot?ot.f.cfg[k]:'';}v=arr(v);if(FILVAR.has(k)){const r=[];for(let j=0;j<V;j++)r.push(v[Math.min(j,v.length-1)]);out.push(...r);}else out.push(v[0]);});cfg[k]=out;});
+  cfg.filament_extruder_variant=variants;cfg.filament_self_index=selfIdx.map(String);
+  cfg.filament_colour=F.map(o=>o.col);cfg.filament_settings_id=F.map(o=>o.f.name);cfg.filament_ids=F.map(o=>o.f.cfg.filament_id||'');
+  const ex=arr(m.nozzle_diameter).length;cfg.filament_map=F.map((o,i)=>String(ex>1?Math.min(ex,i+1):1));cfg.filament_volume_map=F.map(()=>'0');if(ex>1)cfg.filament_map_mode='Manual';
+  cfg.name='project_settings';cfg.from='project';cfg.version=ps.version||'2.3.0.0';
+  cfg.printer_settings_id=prof.name;cfg.print_settings_id=proc.name;cfg.printer_model=m.printer_model||prof.model;
+  cfg.inherits_group=Array(F.length+2).fill('');cfg.different_settings_to_system=[carried.join(';')].concat(Array(F.length).fill(''),['']);
+  cfg.compatible_machine_expression_group=Array(F.length+2).fill('');cfg.compatible_process_expression_group=Array(F.length).fill('');cfg.print_compatible_printers=[prof.name];
+  if(ps.curr_bed_type&&m.default_bed_type===undefined)cfg.curr_bed_type=ps.curr_bed_type;else if(m.default_bed_type)cfg.curr_bed_type=m.default_bed_type;
+  /* torre de purga das mesas: desloca junto com a mesa */
+  const ob=bbox(ps.printable_area),nb=bbox(m.printable_area);['wipe_tower_x','wipe_tower_y'].forEach((k,ax)=>{if(Array.isArray(ps[k])){const sh=ax?(nb.y0-ob.y0)+(nb.d-ob.d)/2:(nb.x0-ob.x0)+(nb.w-ob.w)/2;const lim=ax?[nb.y0+5,nb.y0+nb.d-40]:[nb.x0+5,nb.x0+nb.w-40];cfg[k]=ps[k].map(v=>String(Math.round(Math.min(lim[1],Math.max(lim[0],parseFloat(v)+sh))*100)/100));}});
+  return {cfg,finalMap,F,proc,carried,lhOrig:parseFloat(ps.layer_height)||null};}
+async function convert(I,prof,map,T){const z=I.z;const te=new TextEncoder(),td=new TextDecoder();const B=buildConfig(I,prof,map,T);const mp=B.finalMap;const identity=Object.keys(mp).every(k=>+k===mp[k])&&Object.keys(mp).length===I.N;
+  const ob=bbox(I.ps?I.ps.printable_area:null),nb=bbox(prof.machine.printable_area);const moved=Math.abs(ob.w-nb.w)>0.01||Math.abs(ob.d-nb.d)>0.01||Math.abs(ob.x0-nb.x0)>0.01||Math.abs(ob.y0-nb.y0)>0.01;
+  const files=[];const drop=n=>/^Metadata\/(plate_\d+\.gcode(\.md5)?|plate_\d+\.json|slice_info\.config|filament_sequence\.json)$/i.test(n)||/\.gcode$/i.test(n);
+  /* instâncias por mesa */
+  const plateOf={};let pc=0;(I.ms.match(/<plate>[\s\S]*?<\/plate>/g)||[]).forEach(pl=>{const id=+((pl.match(/key="plater_id"\s+value="(\d+)"/)||[])[1]||(++pc));pc=Math.max(pc,id);(pl.match(/<model_instance>[\s\S]*?<\/model_instance>/g)||[]).forEach(mi=>{const o=(mi.match(/key="object_id"\s+value="(\d+)"/)||[])[1],k=(mi.match(/key="instance_id"\s+value="(\d+)"/)||[])[1]||'0';if(o)plateOf[o+'#'+k]=id;});});
+  const nPl=Math.max(1,I.plates);const oc=colsOf(nPl);const og=0.2;
+  const org=(b,id)=>{const i=id-1,c=i%oc,r=Math.floor(i/oc);return [c*b.w*(1+og),-r*b.d*(1+og)];};
+  let movedItems=0;
+  for(const name of z.names){if(drop(name))continue;let data=await z.bin(name);
+    if(/\.model$/i.test(name)){let x=td.decode(data);
+      if(!identity)x=x.replace(/(paint_color|slic3rpe:mmu_segmentation)="([0-9A-Fa-f]+)"/g,(_,a,v)=>a+'="'+paintMap(v.toUpperCase(),mp)+'"');
+      if(moved&&/3dmodel\.model$/i.test(name)){const cnt={};x=x.replace(/<item\b([^>]*?)(\/?)>/g,(all,attrs,sl)=>{const oid=(attrs.match(/objectid="(\d+)"/)||[])[1];if(!oid)return all;const k=cnt[oid]=(cnt[oid]===undefined?0:cnt[oid]+1);const pl=plateOf[oid+'#'+k]||1;
+          return '<item'+attrs.replace(/transform="([^"]+)"/,(m0,tf)=>{const v=tf.trim().split(/\s+/).map(Number);if(v.length!==12)return m0;const o1=org(ob,pl),o2=org(nb,pl);v[9]=o2[0]+nb.x0+(v[9]-o1[0]-ob.x0)+(nb.w-ob.w)/2;v[10]=o2[1]+nb.y0+(v[10]-o1[1]-ob.y0)+(nb.d-ob.d)/2;movedItems++;return 'transform="'+v.map(n=>+n.toFixed(6)).join(' ')+'"';})+sl+'>';});}
+      data=te.encode(x);}
+    else if(name==='Metadata/model_settings.config'){let x=td.decode(data);if(!identity)x=x.replace(/(key="extruder"\s+value=")(\d+)(")/g,(_,a,v,b)=>a+(mp[+v]||1)+b);
+      x=x.replace(/\s*<metadata key="(filament_maps|filament_map_mode|filament_volume_maps|filament_nozzle_maps)"[^>]*\/>/g,'').replace(/(key="gcode_file"\s+value=")[^"]*(")/g,'$1$2');data=te.encode(x);}
+    else if(name==='Metadata/project_settings.config'){data=te.encode(JSON.stringify(B.cfg,null,4));}
+    files.push({name,data,store:/\.(png|jpe?g)$/i.test(name)});}
+  if(!z.names.includes('Metadata/project_settings.config'))files.push({name:'Metadata/project_settings.config',data:te.encode(JSON.stringify(B.cfg,null,4))});
+  const blob=await zipWrite(files);return {blob,B,moved,movedItems,identity};}
+/* ---------- tela ---------- */
+let host=null,headF=null;
+function chipCol(c,label){return '<span class="cv-sw"><i style="background:'+esc(c)+'"></i>'+label+'</span>';}
+function ui(){if(!host)return;const I=S.info,pro=isPro(),left=Math.max(0,3-used());const idx=S.idx||[];
+  const foco=[['Snapmaker U1','Snapmaker U1','4 cabeçotes'],['Flashforge Creator 5','Creator 5','4 cabeçotes'],['Flashforge Creator 5 Pro','Creator 5 Pro','4 cabeçotes, câmara aquecida']];
+  const cur=idx.find(x=>x.id===S.tid);const sameModel=cur?idx.filter(x=>x.mo===cur.mo&&x.v===cur.v):[];
+  const T=S.slots||slotsFor(cur);
+  let mapHTML='';if(I&&cur){const opts=[];for(let s=1;s<=T;s++)opts.push(s);
+    mapHTML='<div class="oc-sub">'+t('Cores do projeto')+' → '+t(cur.ex>1?'cabeçotes da impressora':'posições de filamento')+'</div>'+(I.N>T?'<div class="oc-blue">🎨 '+t('O projeto tem')+' '+I.N+' '+t('cores e a impressora usa')+' '+T+'. '+t('Juntei as cores parecidas (e as menos usadas). Troque à vontade.')+'</div>':'')+
+    '<div class="cv-map">'+I.colors.map((c,i)=>'<div class="cv-row">'+chipCol(c,(i+1)+' · '+esc(I.types[i]||'PLA'))+'<span class="nm">'+(I.use[i+1]?'':'<small class="oc-hint">'+t('quase não usada')+'</small>')+'</span><span>→</span><select data-mp="'+(i+1)+'" aria-label="'+t('Destino da cor')+' '+(i+1)+'">'+opts.map(s=>'<option value="'+s+'"'+(S.map[i+1]===s?' selected':'')+'>'+t(cur.ex>1?'Cabeçote':'Filamento')+' '+s+'</option>').join('')+'</select></div>').join('')+'</div>'+
+    (cur.ex===1?'<div class="tl-row" style="margin-top:8px"><div><label for="cvSl">'+t('Quantas cores sua impressora troca sozinha? (AMS, CFS, ACE…)')+'</label><input id="cvSl" inputmode="numeric" value="'+T+'"><div class="oc-hint">'+t('Sem sistema de troca automática, coloque 1.')+'</div></div></div>':'')+
+    '<button type="button" class="oc-chip" data-act="auto" style="margin-top:8px">✨ '+t('Juntar parecidas de novo')+'</button>';}
+  const q=(S.q||'').toLowerCase();const others=q.length>=2?idx.filter(x=>(x.v+' '+x.n).toLowerCase().includes(q)).slice(0,60):[];
+  host.innerHTML=headF('Conversor 3MF','Leve o projeto do MakerWorld (Bambu) para a Snapmaker U1, Creator 5 e outras impressoras, com cores, mesas e configurações.',1)+
+  '<div class="cv-grid"><div style="display:flex;flex-direction:column;gap:16px"><section class="card"><label class="oc-drop" id="cvDrop"><span class="oc-ic">🔄</span><span style="flex:1"><b>'+(S.name?esc(S.name):t('Escolher projeto 3MF'))+'</b><small>'+(I?(I.src?t('Projeto feito para')+' '+esc(I.src)+' · ':'')+I.plates+' '+t(I.plates>1?'mesas':'mesa')+' · '+I.N+' '+t(I.N>1?'cores':'cor'):t('Do MakerWorld, Bambu Studio ou OrcaSlicer · o arquivo não sai do seu aparelho'))+'</small></span><input id="cvF" type="file" accept=".3mf" hidden><span class="btn sec" style="flex:none;padding:9px 14px">'+t(S.name?'Trocar':'Escolher')+'</span></label>'+
+  (I?'<div class="cv-src">'+I.colors.map((c,i)=>chipCol(c,(i+1)+' '+esc(I.types[i]||''))).join('')+'</div>'+(I.ps?'':'<div class="oc-blue" style="margin-top:8px">ℹ️ '+t('Esse 3MF não tem as configurações do projeto (só as peças). Vou montar tudo com o perfil da impressora escolhida.')+'</div>'):'')+'</section>'+
+  '<section class="card"><h2>🖨️ '+t('Para qual impressora?')+'</h2><div class="cv-foc">'+foco.map(([mo,l,d])=>{const on=cur&&cur.mo===mo;return '<button type="button" class="'+(on?'on':'')+'" data-foc="'+esc(mo)+'">'+esc(l)+'<small>'+t(d)+'</small></button>';}).join('')+'</div>'+
+  '<div class="oc-sub">'+t('Outras impressoras')+' <span class="oc-hint">('+(idx.length||'…')+' '+t('perfis do OrcaSlicer')+')</span></div><input id="cvQ" placeholder="'+t('Buscar: Bambu A1, K2 Plus, Centauri, MK4…')+'" value="'+esc(S.q)+'" autocomplete="off">'+
+  (others.length?'<div class="cv-list">'+others.map(x=>'<button type="button" data-id="'+x.id+'" class="'+(x.id===S.tid?'on':'')+'">'+esc(x.n)+' <small>· '+esc(x.v)+'</small></button>').join('')+'</div>':(q.length>=2?'<p class="oc-hint">'+t('Nenhuma impressora encontrada.')+'</p>':''))+
+  (cur?'<div class="oc-sub">'+t('Bico')+' · <b>'+esc(cur.n)+'</b></div><div class="oc-chips">'+sameModel.map(x=>'<button type="button" class="oc-chip'+(x.id===S.tid?' on':'')+'" data-id="'+x.id+'">'+esc(String(x.nz).replace('.',','))+' mm</button>').join('')+'</div><div class="oc-hint">'+t('Mesa')+': '+Math.round(cur.bed[2]-cur.bed[0])+' × '+Math.round(cur.bed[3]-cur.bed[1])+' × '+Math.round(cur.bed[4])+' mm</div>':'')+'</section></div>'+
+  '<div style="display:flex;flex-direction:column;gap:16px"><section class="card oc-resc"><h2>'+t('Converter')+'</h2>'+(I&&cur?mapHTML:'<p class="oc-hint">'+t('Escolha o projeto e a impressora.')+'</p>')+
+  (I&&cur?'<div class="oc-act"><button type="button" class="btn" data-act="go" '+(S.busy?'disabled':'')+'>⬇️ '+t(S.busy?'Convertendo…':'Converter e baixar')+'</button></div>':'')+
+  (S.rep?'<div class="cv-rep">'+S.rep+'</div>':'')+
+  '<div class="oc-lim">'+(pro?t('Completo: conversões ilimitadas'):t('Grátis')+': '+left+' '+t('de 3 conversões restantes este mês')+' · '+t('Completo: ilimitado'))+'</div></section>'+
+  '<section class="card"><h2>🔒 '+t('No Completo')+' <span class="oc-hint" style="font-weight:500">· '+t('em breve')+'</span></h2><div class="mt-lock"><div>🌈 <b>'+t('Cores sem limites')+'</b> '+t('mais cores que cabeçotes, com pausa para trocar')+'</div><div>⚡ <b>'+t('Otimizador')+'</b> '+t('menos trocas e menos desperdício')+'</div><div>📚 <b>'+t('Vários projetos de uma vez')+'</b></div><div>♾️ <b>'+t('Conversões ilimitadas')+'</b></div></div></section>'+
+  '<p class="oc-hint">'+t('Os perfis vêm do OrcaSlicer e são atualizados toda semana. Abra o arquivo no fatiador da sua impressora (Snapmaker Orca, Orca-Flashforge ou OrcaSlicer), confira e fatie.')+'</p></div></div>';
+  bind();}
+function bind(){const bk=host.querySelector('.tl-back');if(bk)bk.onclick=()=>window.lxTool&&window.lxTool('hub');
+  const f=$i('cvF'),dr=$i('cvDrop');f.onchange=()=>{if(f.files[0])load(f.files[0]);};
+  ['dragover','dragenter'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.add('over');}));['dragleave','drop'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.remove('over');}));dr.addEventListener('drop',ev=>{const fl=ev.dataTransfer.files[0];if(fl)load(fl);});
+  host.querySelectorAll('[data-foc]').forEach(b=>b.onclick=()=>{const mo=b.dataset.foc;const l=(S.idx||[]).filter(x=>x.mo===mo);const pick=l.find(x=>String(x.nz)==='0.4')||l[0];if(pick)pickT(pick.id);});
+  host.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>pickT(b.dataset.id));
+  const q=$i('cvQ');if(q){q.oninput=()=>{S.q=q.value;const pos=q.selectionStart;ui();const n=$i('cvQ');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}};}
+  host.querySelectorAll('[data-mp]').forEach(s=>s.onchange=()=>{S.map[+s.dataset.mp]=+s.value;});
+  const sl=$i('cvSl');if(sl)sl.onchange=()=>{const n=Math.round(parseFloat(sl.value));S.slots=n>=1&&n<=16?n:0;autoM();ui();};
+  host.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='auto'){autoM();ui();}else if(b.dataset.act==='go')go();});}
+function autoM(){const I=S.info;if(!I)return;const cur=(S.idx||[]).find(x=>x.id===S.tid);S.map=autoMap(I.colors,I.use,S.slots||slotsFor(cur));}
+function pickT(id){S.tid=id;S.slots=0;S.rep=null;try{localStorage.setItem(PK,id)}catch(e){}autoM();ui();}
+async function load(file){if(!/\.3mf$/i.test(file.name)){tst(t('Escolha um arquivo .3mf'));return;}if(file.size>400*1024*1024){tst(t('Arquivo muito grande (máx. 400 MB).'));return;}
+  try{tst(t('Lendo o projeto…'));const buf=await file.arrayBuffer();S.info=await readProject(buf,file.name);S.name=file.name;S.rep=null;autoM();ui();}catch(e){console.error(e);tst(t('Não consegui ler esse 3MF.'));}}
+async function go(){const I=S.info;const cur=(S.idx||[]).find(x=>x.id===S.tid);if(!I||!cur||S.busy)return;
+  if(!isPro()&&used()>=3){try{if(typeof promoPop==='function'){promoPop(true);return;}}catch(e){}tst(t('Você já usou as 3 conversões grátis deste mês.'));return;}
+  S.busy=true;ui();try{const prof=await loadProf(cur.id);const T=S.slots||slotsFor(cur);const R=await convert(I,prof,S.map,T);
+    const base=S.name.replace(/\.3mf$/i,'').replace(/\.gcode$/i,'');const out=base+' - '+cur.mo+' '+String(cur.nz)+'.3mf';
+    const a=document.createElement('a');a.href=URL.createObjectURL(R.blob);a.download=out;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+    if(!isPro())addUse();
+    const merged=I.N-R.B.F.length;const L=[];
+    L.push(['ok','✅',t('Pronto')+': <b>'+esc(out)+'</b>',t('Perfil')+': '+esc(prof.name)+' · '+esc(R.B.proc.name)]);
+    if(merged>0){const g={};Object.keys(R.B.finalMap).forEach(k=>{(g[R.B.finalMap[k]]=g[R.B.finalMap[k]]||[]).push(k);});const gs=Object.keys(g).filter(k=>g[k].length>1).map(k=>g[k].map(i=>'<i style="display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;background:'+esc(I.colors[i-1])+'"></i> '+i).join(' + ')+' → '+t(cur.ex>1?'cabeçote':'filamento')+' '+k);L.push(['warn','🎨',I.N+' '+t('cores viraram')+' '+R.B.F.length+'.',gs.join(' · ')]);}
+    {const tps=[...new Set(R.B.F.map(o=>o.tp))];if(cur.ex===1&&R.B.F.length>1&&tps.length>1&&tps.some(x=>/PETG|ABS|ASA|PC|PA/.test(x))&&tps.some(x=>/^PLA|TPU|PVA/.test(x)))L.push(['warn','🌡️',t('Mistura de materiais com temperaturas diferentes')+' ('+tps.join(', ')+').',t('Em impressora de 1 bico o fatiador pode bloquear. Se for o caso, troque tudo para o mesmo material.')]);}
+    if(R.moved)L.push(['ok','📐',t('Mesas ajustadas para a mesa da')+' '+esc(cur.mo)+' ('+R.movedItems+' '+t('peças reposicionadas')+')','']);
+    if(R.B.carried.length){const NM={layer_height:'altura de camada',initial_layer_print_height:'1ª camada',wall_loops:'voltas na parede',top_shell_layers:'camadas de topo',bottom_shell_layers:'camadas de base',top_shell_thickness:'espessura do topo',bottom_shell_thickness:'espessura da base',sparse_infill_density:'preenchimento',sparse_infill_pattern:'padrão de preenchimento',enable_support:'suporte',support_type:'tipo de suporte',support_style:'estilo do suporte',support_threshold_angle:'ângulo do suporte',brim_type:'brim',brim_width:'largura do brim',seam_position:'costura',ironing_type:'passar a ferro',print_sequence:'ordem de impressão',spiral_mode:'modo vaso',fuzzy_skin:'textura'};const nm=[...new Set(R.B.carried.map(k=>NM[k]).filter(Boolean))];const rest=R.B.carried.filter(k=>!NM[k]).length;L.push(['ok','⚙️',t('Mantive as configurações do autor')+': '+(nm.length?nm.map(x=>t(x)).join(', '):'')+(rest?(nm.length?' '+t('e mais')+' ':'')+rest+' '+t(rest>1?'ajustes':'ajuste'):''),''])}
+    if(R.B.lhOrig&&Math.abs(R.B.lhOrig-parseFloat(R.B.cfg.layer_height))>0.001)L.push(['warn','⚠️',t('Altura de camada ajustada de')+' '+R.B.lhOrig+' '+t('para')+' '+R.B.cfg.layer_height+' mm',t('Fora do limite do bico escolhido.')]);
+    L.push(['ok','ℹ️',t('Abra no fatiador da impressora, confira as cores e fatie.'),t('Se o fatiador perguntar, escolha carregar o projeto com as configurações.')]);
+    S.rep=L.map(([lv,ic,tx,sm])=>'<div class="mt-it '+lv+'"><span>'+ic+'</span><div>'+tx+(sm?'<small>'+sm+'</small>':'')+'</div></div>').join('');
+  }catch(e){console.error(e);tst(t('Não foi possível converter: ')+(e&&e.message||''));S.rep='<div class="mt-it bad"><span>❌</span><div>'+t('Não foi possível converter esse arquivo.')+'<small>'+esc(e&&e.message||'')+'</small></div></div>';}
+  S.busy=false;ui();}
+window.lxConv=(el,hf)=>{host=el;headF=hf;ui();if(!S.idx)loadIndex().then(()=>{if(S.tid&&!S.idx.some(x=>x.id===S.tid))S.tid='';if(!S.tid){const u=S.idx.find(x=>x.mo==='Snapmaker U1'&&String(x.nz)==='0.4');if(u)S.tid=u.id;}autoM();ui();}).catch(()=>tst(t('Sem internet: não consegui carregar a lista de impressoras.')));};
+window.lxConvCore={zipRead,zipWrite,paintDecode,paintEncode,paintMap,readProject,convert,buildConfig,autoMap,loadProf,loadIndex};
+}catch(e){console.error(e)}})();
+</script>
+<!--CONV-END-->
+<!--SEP-BEGIN--> <!-- Separador 3MF: separa a peça por cor (partes ou pintura) e exporta mesa por cor / 3MF por cor / STL -->
+<script>
+(()=>{try{
+const t=s=>{try{return typeof T==='function'?T(s):s}catch(e){return s}};
+const $i=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tst=m=>{try{toast(m)}catch(e){}};
+const fmt=(n,d=1)=>{try{return n.toLocaleString(LOC,{maximumFractionDigits:d})}catch(e){return String(Math.round(n*10)/10)}};
+const C=()=>window.lxConvCore;
+const mat3=s=>{if(!s)return null;const m=s.trim().split(/\s+/).map(Number);return m.length===12&&m.every(isFinite)?m:null;};
+const mul=(A,B)=>{if(!A)return B;if(!B)return A;const r=new Array(12);for(let i=0;i<4;i++)for(let j=0;j<3;j++){r[i*3+j]=(i<3?0:B[9+j]);for(let k=0;k<3;k++)r[i*3+j]+=A[i*3+k]*B[k*3+j];}return r;};
+const tfp=(tf,x,y,z)=>tf?[x*tf[0]+y*tf[3]+z*tf[6]+tf[9],x*tf[1]+y*tf[4]+z*tf[7]+tf[10],x*tf[2]+y*tf[5]+z*tf[8]+tf[11]]:[x,y,z];
+/* ---------- ler 3MF com peças, cores e pintura ---------- */
+async function read3mf(buf){const z=await C().zipRead(buf);const models={};for(const n of z.names.filter(n=>/\.model$/i.test(n)))models['/'+n.replace(/^\//,'')]=await z.text(n);
+  let ps=null;try{const x=await z.text('Metadata/project_settings.config');if(x)ps=JSON.parse(x);}catch(e){}
+  const ms=await z.text('Metadata/model_settings.config')||'';
+  const objEx={},partEx={},partName={},objName={},skip=new Set();
+  (ms.match(/<object\s+id="\d+"[^>]*>[\s\S]*?<\/object>/g)||[]).forEach(o=>{const id=o.match(/id="(\d+)"/)[1];const head=o.split('<part')[0];const e=(head.match(/key="extruder"\s+value="(\d+)"/)||[])[1];if(e)objEx[id]=+e;const nm=(head.match(/key="name"\s+value="([^"]*)"/)||[])[1];if(nm)objName[id]=nm;
+    (o.match(/<part\s+id="\d+"[^>]*>[\s\S]*?<\/part>/g)||[]).forEach(p=>{const pid=p.match(/id="(\d+)"/)[1];const st=(p.match(/subtype="([^"]*)"/)||[])[1];if(st&&st!=='normal_part')skip.add(pid);const pe=(p.match(/key="extruder"\s+value="(\d+)"/)||[])[1];if(pe)partEx[pid]=+pe;const pn=(p.match(/key="name"\s+value="([^"]*)"/)||[])[1];if(pn)partName[pid]=pn;});});
+  const plateOf={};(ms.match(/<plate>[\s\S]*?<\/plate>/g)||[]).forEach((pl,ix)=>{const id=+((pl.match(/key="plater_id"\s+value="(\d+)"/)||[])[1]||ix+1);(pl.match(/<model_instance>[\s\S]*?<\/model_instance>/g)||[]).forEach(mi=>{const o=(mi.match(/key="object_id"\s+value="(\d+)"/)||[])[1],k=(mi.match(/key="instance_id"\s+value="(\d+)"/)||[])[1]||'0';if(o)plateOf[o+'#'+k]=id;});});
+  const objs={};
+  for(const [path,xml] of Object.entries(models)){const ore=/<object\b([^>]*)>([\s\S]*?)<\/object>/g;let m;while((m=ore.exec(xml))){const id=(/\bid="(\d+)"/.exec(m[1])||[])[1];const body=m[2];const o={id,nm:(/\bname="([^"]*)"/.exec(m[1])||[])[1],C:[]};
+      if(/<mesh/.test(body)){const V=[];const vr=/<vertex\s+x="([^"]+)"\s+y="([^"]+)"\s+z="([^"]+)"/g;let q;while((q=vr.exec(body)))V.push(+q[1],+q[2],+q[3]);const I=[],P=[];const tr=/<triangle\b([^>]*)\/?>/g;while((q=tr.exec(body))){const a=q[1];I.push(+/v1="(\d+)"/.exec(a)[1],+/v2="(\d+)"/.exec(a)[1],+/v3="(\d+)"/.exec(a)[1]);const pc=/(?:paint_color|slic3rpe:mmu_segmentation)="([0-9A-Fa-f]+)"/.exec(a);P.push(pc?pc[1].toUpperCase():'');}o.V=V;o.I=I;o.P=P;}
+      const cr=/<component\b([^>]*)\/>/g;let c;while((c=cr.exec(body))){const oid=(/objectid="(\d+)"/.exec(c[1])||[])[1];const pp=(/(?:p:)?path="([^"]+)"/.exec(c[1])||[])[1];o.C.push({oid,path:pp?('/'+pp.replace(/^\//,'')):path,tf:mat3((/transform="([^"]+)"/.exec(c[1])||[])[1])});}
+      objs[path+'#'+id]=o;}}
+  const root=Object.keys(models).find(p=>/3dmodel\.model$/i.test(p))||Object.keys(models)[0];const xml=models[root]||'';
+  const parts=[];
+  const add=(key,tf,ex,name,depth,cid,oid)=>{const o=objs[key];if(!o||depth>8)return;if(cid&&skip.has(cid))return;const e=(cid&&partEx[cid])||ex||1;
+    if(o.V&&o.I.length){const n=o.I.length/3;const W=new Float32Array(o.V.length);for(let i=0;i<o.V.length;i+=3){const p=tfp(tf,o.V[i],o.V[i+1],o.V[i+2]);W[i]=p[0];W[i+1]=p[1];W[i+2]=p[2];}
+      const det=tf?(tf[0]*(tf[4]*tf[8]-tf[5]*tf[7])-tf[1]*(tf[3]*tf[8]-tf[5]*tf[6])+tf[2]*(tf[3]*tf[7]-tf[4]*tf[6])):1;
+      parts.push({name:(cid&&partName[cid])||name||o.nm||('Peça '+(parts.length+1)),V:W,I:o.I,P:o.P,ex:e,flip:det<0,obj:oid,painted:o.P.some(x=>x)});}
+    o.C.forEach(cc=>add(cc.path+'#'+cc.oid,mul(cc.tf,tf),e,null,depth+1,cc.oid,oid));};
+  const bs=(/<build[^>]*>([\s\S]*?)<\/build>/.exec(xml)||[])[1]||'';const br=/<item\b([^>]*)\/?>/g;let b;const cnt={};const items=[];
+  while((b=br.exec(bs))){const oid=(/objectid="(\d+)"/.exec(b[1])||[])[1];if(!oid||/printable="0"/.test(b[1]))continue;const k=cnt[oid]=(cnt[oid]===undefined?0:cnt[oid]+1);items.push({oid,k,tf:mat3((/transform="([^"]+)"/.exec(b[1])||[])[1]),plate:plateOf[oid+'#'+k]||1});}
+  items.forEach(it=>{const before=parts.length;add(root+'#'+it.oid,it.tf,objEx[it.oid]||1,objName[it.oid],0,null,it.oid);for(let i=before;i<parts.length;i++)parts[i].plate=it.plate;});
+  const N=ps&&ps.filament_colour?ps.filament_colour.length:Math.max(1,...parts.map(p=>p.ex));
+  const colors=ps&&ps.filament_colour?ps.filament_colour.slice():Array.from({length:N},(_,i)=>['#FFFFFF','#222222','#E53935','#1E88E5','#43A047','#FDD835','#8E24AA','#FB8C00'][i%8]);
+  const used=new Set();parts.forEach(p=>{used.add(p.ex);if(p.painted)p.P.forEach(s=>{if(!s)return;const tr=C().paintDecode(s);const w=n=>{if(n.ch)n.ch.forEach(w);else if(n.s>0)used.add(n.s);};if(tr)w(tr);});});
+  const plates=[...new Set(parts.map(p=>p.plate))].sort((a,b)=>a-b);
+  return {z,ps,parts,colors,N,used:[...used].sort((a,b)=>a-b),plates,bed:(()=>{try{const a=(ps.printable_area||[]).map(s=>s.split('x').map(Number));return [Math.max(...a.map(p=>p[0]))-Math.min(...a.map(p=>p[0])),Math.max(...a.map(p=>p[1]))-Math.min(...a.map(p=>p[1]))];}catch(e){return [256,256];}})()};}
+/* ---------- pintura -> triângulos coloridos ---------- */
+function leafTris(V,a,b,c,tree,base,out){const P=[[V[a*3],V[a*3+1],V[a*3+2]],[V[b*3],V[b*3+1],V[b*3+2]],[V[c*3],V[c*3+1],V[c*3+2]]];
+  const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2];
+  const rec=(v,n,depth)=>{if(!n.ch||depth>12){out.push(v[0],v[1],v[2],n.ch?base:(n.s>0?n.s:base));return;}const sp=n.c&3;const ss=sp===3?0:(n.c>>2);const r=[v[ss],v[(ss+1)%3],v[(ss+2)%3]];const k=n.ch.length;const child=i=>n.ch[k-1-i];let tri=[];
+    if(sp===1){const m=mid(r[2],r[1]);const L=[r[0],r[1],m,r[2]];tri=[[L[0],L[1],L[2]],[L[2],L[3],L[0]]];}
+    else if(sp===2){const m1=mid(r[1],r[0]),m2=mid(r[0],r[2]);const L=[r[0],m1,r[1],r[2],m2];tri=[[L[0],L[1],L[4]],[L[1],L[2],L[4]],[L[2],L[3],L[4]]];}
+    else{const m01=mid(r[1],r[0]),m12=mid(r[2],r[1]),m20=mid(r[0],r[2]);const L=[r[0],m01,r[1],m12,r[2],m20];tri=[[L[0],L[1],L[5]],[L[1],L[2],L[3]],[L[3],L[4],L[5]],[L[1],L[3],L[5]]];}
+    tri.forEach((tv,i)=>rec(tv,child(i),depth+1));};
+  rec(P,tree,0);}
+/* ---------- voxel: separa o volume pintado em sólidos por cor ---------- */
+function voxelSplit(part,opt){const V=part.V,I=part.I;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<V.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],V[i+k]);mx[k]=Math.max(mx[k],V[i+k]);}
+  const d=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]];const R=opt.res||180;let h=Math.max(0.2,Math.max(...d)/R);while((d[0]/h+4)*(d[1]/h+4)*(d[2]/h+4)>9e6)h*=1.15;
+  const nx=Math.ceil(d[0]/h)+4,ny=Math.ceil(d[1]/h)+4,nz=Math.ceil(d[2]/h)+4;const o=[mn[0]-2*h,mn[1]-2*h,mn[2]-2*h];const NN=nx*ny*nz;const idx=(x,y,z)=>(z*ny+y)*nx+x;
+  const lab=new Uint8Array(NN);/* 0 fora, 255 dentro sem cor */
+  /* dentro/fora: raio em X por coluna (y,z) */
+  const cols=Array.from({length:ny*nz},()=>null);
+  for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;const y0=Math.min(V[a+1],V[b+1],V[c+1]),y1=Math.max(V[a+1],V[b+1],V[c+1]),z0=Math.min(V[a+2],V[b+2],V[c+2]),z1=Math.max(V[a+2],V[b+2],V[c+2]);
+    const j0=Math.max(0,Math.ceil((y0-o[1])/h-0.5)),j1=Math.min(ny-1,Math.floor((y1-o[1])/h-0.5)),k0=Math.max(0,Math.ceil((z0-o[2])/h-0.5)),k1=Math.min(nz-1,Math.floor((z1-o[2])/h-0.5));
+    for(let k=k0;k<=k1;k++)for(let j=j0;j<=j1;j++){const ci=k*ny+j;(cols[ci]||(cols[ci]=[])).push(t);}}
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++){const L=cols[k*ny+j];if(!L)continue;const y=o[1]+(j+0.5)*h+1.3e-5,z=o[2]+(k+0.5)*h+2.7e-5;const xs=[];
+    for(const t of L){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;const y1=V[a+1],z1=V[a+2],y2=V[b+1],z2=V[b+2],y3=V[c+1],z3=V[c+2];const den=(y2-y1)*(z3-z1)-(y3-y1)*(z2-z1);if(!den)continue;const u=((y-y1)*(z3-z1)-(y3-y1)*(z-z1))/den,v=((y2-y1)*(z-z1)-(y-y1)*(z2-z1))/den;if(u<0||v<0||u+v>1)continue;xs.push(V[a]+(V[b]-V[a])*u+(V[c]-V[a])*v);}
+    xs.sort((p,q)=>p-q);for(let q=0;q+1<xs.length;q+=2){const i0=Math.max(0,Math.ceil((xs[q]-o[0])/h-0.5)),i1=Math.min(nx-1,Math.floor((xs[q+1]-o[0])/h-0.5));for(let i=i0;i<=i1;i++)lab[idx(i,j,k)]=255;}}
+  /* cor da superfície */
+  const base=part.ex;const surf=[];/* x,y,z,cor */
+  const leaves=[];for(let t=0;t<I.length/3;t++){const s=part.P[t];if(!s){leaves.push(V[I[t*3]*3],V[I[t*3]*3+1],V[I[t*3]*3+2],V[I[t*3+1]*3],V[I[t*3+1]*3+1],V[I[t*3+1]*3+2],V[I[t*3+2]*3],V[I[t*3+2]*3+1],V[I[t*3+2]*3+2],base);continue;}const tr=C().paintDecode(s);const out=[];leafTris(V,I[t*3],I[t*3+1],I[t*3+2],tr||{s:0},base,out);for(let q=0;q<out.length;q+=4)leaves.push(...out[q],...out[q+1],...out[q+2],out[q+3]);}
+  const col=new Uint8Array(NN);const dist=new Uint16Array(NN).fill(65535);const qu=new Int32Array(NN);let qh=0,qt=0;
+  const mark=(x,y,z,c)=>{let i=Math.round((x-o[0])/h-0.5),j=Math.round((y-o[1])/h-0.5),k=Math.round((z-o[2])/h-0.5);let p=idx(i,j,k);if(lab[p]!==255){let f=-1;for(const [a,b,cc] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const q=idx(i+a,j+b,k+cc);if(q>=0&&q<NN&&lab[q]===255){f=q;break;}}if(f<0)return;p=f;}
+    if(col[p]===0||(col[p]===base&&c!==base)){if(col[p]===0){qu[qt++]=p;}col[p]=c;dist[p]=0;}};
+  /* pintura primeiro com prioridade sobre a cor base */
+  for(let pass=0;pass<2;pass++)for(let q=0;q<leaves.length;q+=10){const c=leaves[q+9];if((pass===0)!==(c!==base))continue;const A=[leaves[q],leaves[q+1],leaves[q+2]],B=[leaves[q+3],leaves[q+4],leaves[q+5]],Cc=[leaves[q+6],leaves[q+7],leaves[q+8]];const L=Math.max(Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),Math.hypot(Cc[0]-A[0],Cc[1]-A[1],Cc[2]-A[2]),Math.hypot(Cc[0]-B[0],Cc[1]-B[1],Cc[2]-B[2]));const n=Math.max(1,Math.ceil(L/(h*0.5)));
+    for(let a=0;a<=n;a++)for(let b2=0;b2<=n-a;b2++){const u=a/n,v=b2/n,w=1-u-v;mark(A[0]*w+B[0]*u+Cc[0]*v,A[1]*w+B[1]*u+Cc[1]*v,A[2]*w+B[2]*u+Cc[2]*v,c);}}
+  /* espalha para dentro: pintura até a profundidade escolhida, base no resto */
+  const Dv=Math.max(1,Math.round((opt.depth||1.5)/h));const nb=[1,-1,nx,-nx,nx*ny,-nx*ny];
+  while(qh<qt){const p=qu[qh++];const c=col[p],dd=dist[p];if(c!==base&&dd>=Dv)continue;for(const s of nb){const q=p+s;if(q<0||q>=NN||lab[q]!==255||col[q])continue;col[q]=c;dist[q]=dd+1;qu[qt++]=q;}}
+  for(let p=0;p<NN;p++)if(lab[p]===255&&!col[p])col[p]=base;
+  /* juntar pedacinhos menores que o mínimo */
+  const minV=Math.max(1,Math.round((opt.minvol||2)/(h*h*h)));const seen=new Uint8Array(NN);
+  for(let p=0;p<NN;p++){if(!col[p]||seen[p])continue;const c=col[p];let a=0,b=0;qu[b++]=p;seen[p]=1;const cnt={};while(a<b){const x=qu[a++];for(const s of nb){const q=x+s;if(q<0||q>=NN)continue;if(col[q]===c){if(!seen[q]){seen[q]=1;qu[b++]=q;}}else if(col[q])cnt[col[q]]=(cnt[col[q]]||0)+1;}}
+    if(b<minV){let best=0,bn=-1;for(const k in cnt)if(cnt[k]>bn){bn=cnt[k];best=+k;}if(best)for(let i=0;i<b;i++)col[qu[i]]=best;}}
+  /* superfície por cor (surface nets) */
+  const out={};const labels=[...new Set(col)].filter(c=>c);for(const c of labels)out[c]=surfaceNets(col,c,nx,ny,nz,h,o);return {meshes:out,h};}
+function surfaceNets(col,c,nx,ny,nz,h,o){const vid=new Int32Array(nx*ny*nz).fill(-1);const P=[],F=[];const idx=(x,y,z)=>(z*ny+y)*nx+x;const inn=(x,y,z)=>x>=0&&y>=0&&z>=0&&x<nx&&y<ny&&z<nz&&col[idx(x,y,z)]===c;
+  const E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];const corner=k=>[k&1,(k>>1)&1,(k>>2)&1];
+  for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){let mask=0;for(let k=0;k<8;k++){const q=corner(k);if(inn(x+q[0],y+q[1],z+q[2]))mask|=1<<k;}if(mask===0||mask===255)continue;
+    let sx=0,sy=0,sz=0,n=0;for(const [a,b] of E){if(((mask>>a)&1)!==((mask>>b)&1)){const A=corner(a),B=corner(b);sx+=(A[0]+B[0])/2;sy+=(A[1]+B[1])/2;sz+=(A[2]+B[2])/2;n++;}}
+    vid[idx(x,y,z)]=P.length/3;P.push(o[0]+(x+0.5+sx/n)*h,o[1]+(y+0.5+sy/n)*h,o[2]+(z+0.5+sz/n)*h);}
+  for(let z=1;z<nz-1;z++)for(let y=1;y<ny-1;y++)for(let x=1;x<nx-1;x++){const a=inn(x,y,z);
+    for(let ax=0;ax<3;ax++){const x2=x+(ax===0),y2=y+(ax===1),z2=z+(ax===2);if(x2>=nx||y2>=ny||z2>=nz)continue;const b=inn(x2,y2,z2);if(a===b)continue;
+      let q;if(ax===0)q=[idx(x,y-1,z-1),idx(x,y,z-1),idx(x,y,z),idx(x,y-1,z)];else if(ax===1)q=[idx(x-1,y,z-1),idx(x-1,y,z),idx(x,y,z),idx(x,y,z-1)];else q=[idx(x-1,y-1,z),idx(x,y-1,z),idx(x,y,z),idx(x-1,y,z)];
+      const v=q.map(i=>vid[i]);if(v.some(i=>i<0))continue;if(a)F.push(v[0],v[1],v[2],v[0],v[2],v[3]);else F.push(v[0],v[2],v[1],v[0],v[3],v[2]);}}
+  return {V:new Float32Array(P),I:F};}
+/* ---------- montar peças por cor ---------- */
+function pieces(D,opt){const out=[];const parts=D.parts.filter(p=>opt.plate==='all'||p.plate===+opt.plate);let vox=0;
+  for(const p of parts){if(!p.painted){out.push({name:p.name,color:p.ex,V:p.V,I:p.I,flip:p.flip});continue;}
+    vox++;const r=voxelSplit(p,opt);for(const c in r.meshes){const m=r.meshes[c];if(m.I.length)out.push(layFlat({name:p.name+' ('+t('cor')+' '+c+')',color:+c,V:m.V,I:m.I,flip:false,approx:r.h}));}}
+  return {list:out,vox};}
+const ORI=[[0,1,2,1,1,1],[0,1,2,1,-1,-1],[1,2,0,1,1,1],[1,2,0,-1,-1,1],[2,0,1,1,1,1],[2,0,1,1,-1,-1]];
+function rot(V,o){const [a,b,c,sa,sb,sc]=ORI[o];const R=new Float32Array(V.length);for(let i=0;i<V.length;i+=3){R[i]=V[i+a]*sa;R[i+1]=V[i+b]*sb;R[i+2]=V[i+c]*sc;}return R;}
+function footArea(V,I){let mn=1e9;for(let i=2;i<V.length;i+=3)mn=Math.min(mn,V[i]);let A=0;for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;if(V[a+2]-mn>0.3||V[b+2]-mn>0.3||V[c+2]-mn>0.3)continue;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],vx=V[c]-V[a],vy=V[c+1]-V[a+1];A+=Math.abs(ux*vy-uy*vx)/2;}return A;}
+function layFlat(p){if(!p.approx)return p;let best=0,ba=-1;for(let o=0;o<6;o++){const A=footArea(rot(p.V,o),p.I);if(A>ba+1e-6){ba=A;best=o;}}if(best)p.V=rot(p.V,best);p.bb=null;return p;}
+function bboxOf(V){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<V.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],V[i+k]);mx[k]=Math.max(mx[k],V[i+k]);}return {mn,mx};}
+/* arruma as peças em fileiras dentro da mesa */
+function pack(list,bed){const gap=6;let x=0,y=0,row=0,W=0;const pos=[];for(const p of list){const b=p.bb||(p.bb=bboxOf(p.V));const w=b.mx[0]-b.mn[0],d=b.mx[1]-b.mn[1];if(x+w>bed[0]-40&&x>0){x=0;y+=row+gap;row=0;}pos.push([x-b.mn[0],y-b.mn[1],-b.mn[2]]);x+=w+gap;W=Math.max(W,x-gap);row=Math.max(row,d);}
+  const H=y+row;const ox=Math.max(gap,(bed[0]-W)/2),oy=Math.max(gap,(bed[1]-H)/2);return pos.map(p=>[p[0]+ox,p[1]+oy,p[2]]);}
+function meshXML(id,p,off){let s='<object id="'+id+'" type="model"><mesh><vertices>';const V=p.V;for(let i=0;i<V.length;i+=3)s+='<vertex x="'+(+(V[i]+off[0]).toFixed(4))+'" y="'+(+(V[i+1]+off[1]).toFixed(4))+'" z="'+(+(V[i+2]+off[2]).toFixed(4))+'"/>';s+='</vertices><triangles>';const I=p.I;for(let i=0;i<I.length;i+=3)s+=p.flip?'<triangle v1="'+I[i]+'" v2="'+I[i+2]+'" v3="'+I[i+1]+'"/>':'<triangle v1="'+I[i]+'" v2="'+I[i+1]+'" v3="'+I[i+2]+'"/>';return s+'</triangles></mesh></object>';}
+async function make3mf(D,groups,bed){/* groups: [{plate, list:[piece]}] */const te=new TextEncoder();let res='',build='',cfgO='',cfgP='';let id=1;
+  groups.forEach((g,gi)=>{const pos=pack(g.list,bed);const plate=gi+1;const cols=Math.max(1,(()=>{const v=Math.sqrt(groups.length),r=Math.round(v);return v>r?r+1:r;})());const ox=((plate-1)%cols)*bed[0]*1.2,oy=-Math.floor((plate-1)/cols)*bed[1]*1.2;
+    let inst='';g.list.forEach((p,k)=>{const mid=id++,oid=id++;res+=meshXML(mid,p,pos[k]);res+='<object id="'+oid+'" type="model"><components><component objectid="'+mid+'" transform="1 0 0 0 1 0 0 0 1 0 0 0"/></components></object>';
+      build+='<item objectid="'+oid+'" transform="1 0 0 0 1 0 0 0 1 '+ox.toFixed(3)+' '+oy.toFixed(3)+' 0" printable="1"/>';
+      cfgO+='  <object id="'+oid+'">\n    <metadata key="name" value="'+esc(p.name)+'"/>\n    <metadata key="extruder" value="'+p.color+'"/>\n    <part id="'+mid+'" subtype="normal_part">\n      <metadata key="name" value="'+esc(p.name)+'"/>\n      <metadata key="extruder" value="'+p.color+'"/>\n    </part>\n  </object>\n';
+      inst+='    <model_instance>\n      <metadata key="object_id" value="'+oid+'"/>\n      <metadata key="instance_id" value="0"/>\n    </model_instance>\n';});
+    cfgP+='  <plate>\n    <metadata key="plater_id" value="'+plate+'"/>\n    <metadata key="plater_name" value="'+esc(g.name||'')+'"/>\n    <metadata key="locked" value="false"/>\n'+inst+'  </plate>\n';});
+  const model='<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">\n<metadata name="Application">BambuStudio-02.04.00.70</metadata>\n<metadata name="BambuStudio:3mfVersion">1</metadata>\n<metadata name="Designer">Lucra3D Separador</metadata>\n<resources>'+res+'</resources>\n<build>'+build+'</build>\n</model>';
+  const files=[{name:'[Content_Types].xml',data:te.encode('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="config" ContentType="text/xml"/></Types>')},
+    {name:'_rels/.rels',data:te.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')},
+    {name:'3D/3dmodel.model',data:te.encode(model)},{name:'Metadata/model_settings.config',data:te.encode('<?xml version="1.0" encoding="UTF-8"?>\n<config>\n'+cfgO+cfgP+'</config>\n')}];
+  if(D.ps&&D.ps.printer_settings_id&&D.ps.print_settings_id){const ps=Object.assign({},D.ps);['wipe_tower_x','wipe_tower_y'].forEach(k=>{if(Array.isArray(ps[k]))ps[k]=groups.map((_,i)=>ps[k][Math.min(i,ps[k].length-1)]);});files.push({name:'Metadata/project_settings.config',data:te.encode(JSON.stringify(ps,null,4))});}
+  return C().zipWrite(files);}
+function stlBin(list){let n=0;list.forEach(p=>n+=p.I.length/3);const b=new ArrayBuffer(84+n*50),dv=new DataView(b);dv.setUint32(80,n,true);let o=84;
+  for(const p of list){const V=p.V,I=p.I;for(let i=0;i<I.length;i+=3){const ids=p.flip?[I[i],I[i+2],I[i+1]]:[I[i],I[i+1],I[i+2]];o+=12;for(const v of ids){dv.setFloat32(o,V[v*3],true);dv.setFloat32(o+4,V[v*3+1],true);dv.setFloat32(o+8,V[v*3+2],true);o+=12;}o+=2;}}return new Uint8Array(b);}
+/* ---------- tela ---------- */
+const S={D:null,name:'',mode:'plate',plate:'all',depth:1.5,res:180,minvol:2,busy:false,rep:''};
+let host=null,headF=null;
+const sw=(c,l)=>'<span class="cv-sw"><i style="background:'+esc(c)+'"></i>'+l+'</span>';
+function ui(){if(!host)return;const D=S.D;const painted=D&&D.parts.some(p=>p.painted);
+  host.innerHTML=headF('Separador 3MF','Separe a peça por cor para imprimir sem troca de filamento: uma mesa por cor, um arquivo por cor ou STL.',1)+
+  '<div class="cv-grid"><div style="display:flex;flex-direction:column;gap:16px"><section class="card"><label class="oc-drop" id="spDrop"><span class="oc-ic">🧩</span><span style="flex:1"><b>'+(S.name?esc(S.name):t('Escolher arquivo 3MF colorido'))+'</b><small>'+(D?D.parts.length+' '+t('peças')+' · '+D.used.length+' '+t(D.used.length>1?'cores usadas':'cor usada')+(D.plates.length>1?' · '+D.plates.length+' '+t('mesas'):''):t('Do MakerWorld, Bambu Studio ou OrcaSlicer · o arquivo não sai do seu aparelho'))+'</small></span><input id="spF" type="file" accept=".3mf" hidden><span class="btn sec" style="flex:none;padding:9px 14px">'+t(S.name?'Trocar':'Escolher')+'</span></label>'+
+  (D?'<div class="cv-src">'+D.used.map(c=>sw(D.colors[c-1]||'#888',t('Cor')+' '+c)).join('')+'</div>'+(painted?'<div class="oc-blue" style="margin-top:8px">🎨 '+t('Esse modelo tem cores pintadas na superfície. O separador corta o volume por cor (aproximado, com o detalhe escolhido) e as partes se encaixam certinho.')+'</div>':'<div class="mt-it ok" style="margin-top:8px"><span>✅</span><div>'+t('As cores já estão em partes separadas: a separação é exata.')+'</div></div>'):'')+'</section>'+
+  (D?'<section class="card"><h2>'+t('Como quer separar?')+'</h2><div class="oc-chips">'+[['plate','🗂️ Uma mesa por cor'],['one','🧩 Tudo numa mesa'],['files','📦 Um 3MF por cor'],['stl','🔺 STL por cor']].map(([v,l])=>'<button type="button" class="oc-chip'+(S.mode===v?' on':'')+'" data-md="'+v+'">'+t(l)+'</button>').join('')+'</div>'+
+  '<div class="oc-hint">'+({plate:t('Um arquivo com uma mesa para cada cor (a mesa já sai com o filamento certo).'),one:t('Todas as partes lado a lado numa mesa só, cada uma com sua cor.'),files:t('Um .zip com um 3MF para cada cor.'),stl:t('Um .zip com um STL para cada cor (para qualquer fatiador).')})[S.mode]+'</div>'+
+  (D.plates.length>1?'<div class="oc-sub">'+t('Quais mesas do projeto?')+'</div><div class="oc-chips">'+[['all',t('Todas')]].concat(D.plates.map(p=>[String(p),t('Mesa')+' '+p])).map(([v,l])=>'<button type="button" class="oc-chip'+(String(S.plate)===v?' on':'')+'" data-pl="'+v+'">'+l+'</button>').join('')+'</div>':'')+
+  (painted?'<div class="tl-row" style="margin-top:8px"><div><label for="spDp">'+t('Profundidade da cor pintada (mm)')+'</label><input id="spDp" inputmode="decimal" value="'+String(S.depth).replace('.',',')+'"></div><div><label for="spMv">'+t('Juntar pedacinhos menores que (mm³)')+'</label><input id="spMv" inputmode="decimal" value="'+String(S.minvol).replace('.',',')+'"></div></div><div class="oc-sub">'+t('Detalhe')+'</div><div class="oc-chips">'+[[120,'Rápido'],[180,'Normal'],[260,'Fino']].map(([v,l])=>'<button type="button" class="oc-chip'+(S.res===v?' on':'')+'" data-rs="'+v+'">'+t(l)+'</button>').join('')+'</div>':'')+
+  '<div class="oc-act"><button type="button" class="btn" data-act="go" '+(S.busy?'disabled':'')+'>⬇️ '+t(S.busy?'Separando…':'Separar e baixar')+'</button></div>'+(S.rep?'<div class="cv-rep">'+S.rep+'</div>':'')+'</section>':'')+'</div>'+
+  '<div style="display:flex;flex-direction:column;gap:16px"><section class="card"><h2>'+t('Para que serve')+'</h2><div class="mt-lock"><div>🖨️ <b>'+t('Sem troca de filamento')+'</b> '+t('imprime cada cor separada e cola/encaixa depois')+'</div><div>🎨 '+t('Reconhece as cores do projeto (partes e pintura)')+'</div><div>📐 '+t('As partes saem na mesma escala e se encaixam')+'</div></div></section>'+
+  '<section class="card"><h2>🔒 '+t('No Completo')+' <span class="oc-hint" style="font-weight:500">· '+t('em breve')+'</span></h2><div class="mt-lock"><div>📌 <b>'+t('Encaixes')+'</b> '+t('pinos e furos entre as partes')+'</div><div>✂️ <b>'+t('Corte por cor no Estúdio 3D')+'</b></div></div></section></div></div>';
+  bind();}
+function bind(){const bk=host.querySelector('.tl-back');if(bk)bk.onclick=()=>window.lxTool&&window.lxTool('hub');const f=$i('spF'),dr=$i('spDrop');f.onchange=()=>{if(f.files[0])load(f.files[0]);};
+  ['dragover','dragenter'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.add('over');}));['dragleave','drop'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.remove('over');}));dr.addEventListener('drop',ev=>{const fl=ev.dataTransfer.files[0];if(fl)load(fl);});
+  host.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.md;S.rep='';ui();});host.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{S.plate=b.dataset.pl;ui();});host.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{S.res=+b.dataset.rs;ui();});
+  const num=v=>parseFloat(String(v).replace(',','.'));const dp=$i('spDp');if(dp)dp.onchange=()=>{const n=num(dp.value);S.depth=n>0&&n<50?n:1.5;ui();};const mv=$i('spMv');if(mv)mv.onchange=()=>{const n=num(mv.value);S.minvol=n>=0&&n<1e5?n:2;ui();};
+  const g=host.querySelector('[data-act="go"]');if(g)g.onclick=go;}
+async function load(file){if(!/\.3mf$/i.test(file.name)){tst(t('Escolha um arquivo .3mf'));return;}try{tst(t('Lendo o arquivo…'));S.D=await read3mf(await file.arrayBuffer());S.name=file.name;S.rep='';S.plate='all';if(!S.D.parts.length){tst(t('Não encontrei peças nesse arquivo.'));S.D=null;}ui();}catch(e){console.error(e);tst(t('Não consegui ler esse 3MF.'));}}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+async function go(){const D=S.D;if(!D||S.busy)return;S.busy=true;S.rep='';ui();await new Promise(r=>setTimeout(r,30));
+  try{const P=pieces(D,{plate:S.plate,depth:S.depth,res:S.res,minvol:S.minvol});const byC={};P.list.forEach(p=>(byC[p.color]=byC[p.color]||[]).push(p));const cs=Object.keys(byC).map(Number).sort((a,b)=>a-b);
+    const base=S.name.replace(/\.3mf$/i,'');const te=new TextEncoder();let fname='';
+    if(S.mode==='plate'){fname=base+' - separado por cor.3mf';dl(await make3mf(D,cs.map(c=>({name:t('Cor')+' '+c,list:byC[c]})),D.bed),fname);}
+    else if(S.mode==='one'){fname=base+' - partes.3mf';dl(await make3mf(D,[{name:'',list:P.list}],[Math.max(D.bed[0],400),Math.max(D.bed[1],400)]),fname);}
+    else{const files=[];for(const c of cs){if(S.mode==='files'){const b=await make3mf(D,[{name:t('Cor')+' '+c,list:byC[c]}],D.bed);files.push({name:base+' - cor '+c+'.3mf',data:new Uint8Array(await b.arrayBuffer()),store:true});}else files.push({name:base+' - cor '+c+'.stl',data:stlBin(byC[c])});}
+      fname=base+(S.mode==='stl'?' - STL por cor.zip':' - 3MF por cor.zip');dl(await C().zipWrite(files),fname);}
+    const ap=P.list.find(p=>p.approx);
+    S.rep='<div class="mt-it ok"><span>✅</span><div>'+t('Pronto')+': <b>'+esc(fname)+'</b><small>'+cs.length+' '+t(cs.length>1?'cores':'cor')+' · '+P.list.length+' '+t('partes')+'</small></div></div>'+
+      '<div class="cv-src">'+cs.map(c=>sw(D.colors[c-1]||'#888',t('Cor')+' '+c+': '+byC[c].length+' '+t(byC[c].length>1?'partes':'parte'))).join('')+'</div>'+
+      (ap?'<div class="mt-it warn"><span>ℹ️</span><div>'+t('Partes pintadas cortadas com detalhe de')+' '+fmt(ap.approx,2)+' mm.<small>'+t('Confira no fatiador. Se quiser mais detalhe, escolha "Fino".')+'</small></div></div>':'');
+  }catch(e){console.error(e);S.rep='<div class="mt-it bad"><span>❌</span><div>'+t('Não foi possível separar esse arquivo.')+'<small>'+esc(e&&e.message||'')+'</small></div></div>';}
+  S.busy=false;ui();}
+window.lxSep=(el,hf)=>{host=el;headF=hf;ui();};
+window.lxSepCore={read3mf,pieces,voxelSplit,make3mf,stlBin,leafTris};
+}catch(e){console.error(e)}})();
+</script>
+<!--SEP-END-->
+<!--GEN-BEGIN--> <!-- Geradores básicos (grátis): chaveiro com nome, letreiro de mesa e placa com texto -->
+<style id="genCss">
+.gn-pv{width:100%;height:260px;border-radius:14px;border:1px solid var(--line);background:var(--in);display:block}
+.gn-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.gn-types button{border:1.5px solid var(--line);background:var(--chip);color:var(--txt);border-radius:12px;padding:10px;cursor:pointer;font:600 13.5px system-ui;text-align:left}
+.gn-types button span{display:block;font-size:22px}.gn-types button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:rgba(255,122,26,.08)}
+</style>
+<script>
+(()=>{try{
+const t=s=>{try{return typeof T==='function'?T(s):s}catch(e){return s}};
+const $i=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tst=m=>{try{toast(m)}catch(e){}};
+const num=v=>parseFloat(String(v).replace(',','.'));
+const FONTS=[['Arial Black','Arial Black, Arial, sans-serif','900'],['Impact','Impact, Haettenschweiler, sans-serif','400'],['Verdana','Verdana, sans-serif','700'],['Georgia','Georgia, serif','700'],['Trebuchet','Trebuchet MS, sans-serif','700'],['Courier','Courier New, monospace','700'],['Cursiva','Brush Script MT, Segoe Script, cursive','700']];
+const S={type:'key',text:'Pablo',font:0,h:12,base:3,rel:2,border:2.5,hole:true,w:80,ph:40,eng:false,round:3,stand:30,sdep:2.5};
+try{Object.assign(S,JSON.parse(localStorage.getItem('calc3d.gen')||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem('calc3d.gen',JSON.stringify(S))}catch(e){}};
+/* ---------- máscaras 2D (canvas) ---------- */
+let PX=0.12;/* mm por pixel (ajusta ao tamanho) */
+function textMask(text,font,hmm,pad){const f=FONTS[font]||FONTS[0];const c=document.createElement('canvas');const x=c.getContext('2d');const fs=Math.round(hmm/PX);x.font=f[2]+' '+fs+'px '+f[1];const lines=String(text||' ').split('\n');
+  const mw=Math.max(...lines.map(l=>x.measureText(l||' ').width));const lh=fs*1.15;const pp=Math.ceil(pad/PX)+4;c.width=Math.ceil(mw)+pp*2;c.height=Math.ceil(lh*lines.length)+pp*2;
+  x.font=f[2]+' '+fs+'px '+f[1];x.fillStyle='#fff';x.textBaseline='middle';lines.forEach((l,i)=>x.fillText(l,pp,pp+lh*(i+0.5)));
+  const d=x.getImageData(0,0,c.width,c.height).data;const W=c.width,H=c.height;const m=new Float32Array(W*H);for(let i=0;i<W*H;i++)m[i]=d[i*4+3]/255;return crop({W,H,m},pp);}
+function crop(M,pad){let x0=M.W,y0=M.H,x1=-1,y1=-1;for(let y=0;y<M.H;y++)for(let x=0;x<M.W;x++)if(M.m[y*M.W+x]>0.5){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}if(x1<0)return {W:4,H:4,m:new Float32Array(16)};
+  const p=Math.ceil(pad/PX)+2;const W=x1-x0+1+2*p,H=y1-y0+1+2*p;const m=new Float32Array(W*H);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)m[(y-y0+p)*W+(x-x0+p)]=M.m[y*M.W+x];return {W,H,m};}
+function dilate(M,r){/* distância (aprox. em chanfro) */const W=M.W,H=M.H,R=r/PX;const D=new Float32Array(W*H);for(let i=0;i<W*H;i++)D[i]=M.m[i]>0.5?0:1e9;
+  const a=1,b=Math.SQRT2;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let v=D[i];if(x>0)v=Math.min(v,D[i-1]+a);if(y>0){v=Math.min(v,D[i-W]+a);if(x>0)v=Math.min(v,D[i-W-1]+b);if(x<W-1)v=Math.min(v,D[i-W+1]+b);}D[i]=v;}
+  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;let v=D[i];if(x<W-1)v=Math.min(v,D[i+1]+a);if(y<H-1){v=Math.min(v,D[i+W]+a);if(x<W-1)v=Math.min(v,D[i+W+1]+b);if(x>0)v=Math.min(v,D[i+W-1]+b);}D[i]=v;}
+  const m=new Float32Array(W*H);for(let i=0;i<W*H;i++)m[i]=Math.max(0,Math.min(1,R-D[i]+0.5));return {W,H,m};}
+function shapeMask(W,H,fn){const m=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){/* 4 amostras */let s=0;for(const [a,b] of [[.25,.25],[.75,.25],[.25,.75],[.75,.75]])s+=fn((x+a)*PX,(y+b)*PX)?1:0;m[y*W+x]=s/4;}return {W,H,m};}
+const opU=(A,B)=>{const m=new Float32Array(A.m.length);for(let i=0;i<m.length;i++)m[i]=Math.max(A.m[i],B.m[i]);return {W:A.W,H:A.H,m};};
+const opS=(A,B)=>{const m=new Float32Array(A.m.length);for(let i=0;i<m.length;i++)m[i]=Math.min(A.m[i],1-B.m[i]);return {W:A.W,H:A.H,m};};
+function place(M,W,H,ox,oy){/* coloca a máscara M dentro de uma área W×H (px) com deslocamento */const m=new Float32Array(W*H);for(let y=0;y<M.H;y++)for(let x=0;x<M.W;x++){const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<W&&Y<H)m[Y*W+X]=M.m[y*M.W+x];}return {W,H,m};}
+/* ---------- extrusão (marching squares, malha fechada) ---------- */
+function extrude(M,z0,z1,out){const W=M.W,H=M.H,v=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:M.m[y*W+x];const iso=0.5;const P=out.P,F=out.F;const key=new Map();
+  const vtx=(x,y,z)=>{const k=x.toFixed(4)+','+y.toFixed(4)+','+z;let i=key.get(k);if(i===undefined){i=P.length/3;key.set(k,i);P.push(x*PX,(H-y)*PX,z);}return i;};
+  for(let y=-1;y<H;y++)for(let x=-1;x<W;x++){const c=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].map(([a,b])=>({x:a+0.5,y:b+0.5,v:v(a,b)}));const ins=c.map(q=>q.v>=iso);if(!ins.some(Boolean))continue;
+    const poly=[];for(let k=0;k<4;k++){const A=c[k],B=c[(k+1)%4];if(ins[k])poly.push([A.x,A.y]);if(ins[k]!==ins[(k+1)%4]){const tt=(iso-A.v)/(B.v-A.v);poly.push([A.x+(B.x-A.x)*tt,A.y+(B.y-A.y)*tt,1]);}}
+    /* topo e fundo (leque) */const it=poly.map(p=>vtx(p[0],p[1],z1)),ib=poly.map(p=>vtx(p[0],p[1],z0));for(let k=1;k+1<poly.length;k++){F.push(it[0],it[k+1],it[k]);F.push(ib[0],ib[k],ib[k+1]);}
+    /* paredes: segmento entre dois pontos de cruzamento consecutivos */for(let k=0;k<poly.length;k++){const p=poly[k],q=poly[(k+1)%poly.length];if(p[2]&&q[2]){const a=vtx(p[0],p[1],z0),b=vtx(q[0],q[1],z0),cc=vtx(q[0],q[1],z1),d=vtx(p[0],p[1],z1);F.push(a,cc,b,a,d,cc);}}}
+  return out;}
+/* ---------- modelos ---------- */
+function build(){const out={P:[],F:[]};{const big=S.type==='plate'?Math.max(S.w,S.ph):Math.max(20,String(S.text).length*S.h*0.8);PX=Math.min(0.3,Math.max(0.15,big/450));}const tm=textMask(S.text,S.font,S.h,Math.max(S.border,6)+12);let base,txt=tm;
+  if(S.type==='key'){base=dilate(tm,S.border);if(S.hole){/* argola à esquerda */let x0=tm.W;for(let y=0;y<tm.H;y++)for(let x=0;x<tm.W;x++)if(base.m[y*tm.W+x]>0.5&&x<x0)x0=x;const cy=tm.H/2*PX,cx=x0*PX-2.6;
+      const ring=shapeMask(tm.W,tm.H,(X,Y)=>{const d=Math.hypot(X-cx,Y-cy);return d<=4.5;});const hole=shapeMask(tm.W,tm.H,(X,Y)=>Math.hypot(X-cx,Y-cy)<=2.2);base=opS(opU(base,ring),hole);txt=opS(txt,hole);}
+    extrude(base,0,S.base,out);extrude(txt,S.base,S.base+S.rel,out);}
+  else if(S.type==='plate'){const W=Math.round(S.w/PX),H=Math.round(S.ph/PX),r=Math.min(S.round,S.w/2,S.ph/2);const plate=shapeMask(W,H,(X,Y)=>{const dx=Math.max(r-X,0,X-(S.w-r)),dy=Math.max(r-Y,0,Y-(S.ph-r));return Math.hypot(dx,dy)<=r;});
+    const tx=place(tm,W,H,Math.round((W-tm.W)/2),Math.round((H-tm.H)/2));if(S.eng){extrude(opS(plate,tx),0,S.base,out);if(S.base-S.rel>0.2)extrude(opS(plate,opS(plate,tx)),0,S.base-S.rel,out);}else{extrude(plate,0,S.base,out);extrude(opU(opS(tx,opS(tx,plate)),{W,H,m:new Float32Array(W*H)}),S.base,S.base+S.rel,out);}}
+  else{/* letreiro de mesa: letras em pé sobre uma base */const out2={P:[],F:[]};extrude(tm,0,S.sdep,out2);let y0=1e9;for(let i=1;i<out2.P.length;i+=3)y0=Math.min(y0,out2.P[i]);/* gira: (x,y,z) -> (x, z, y) para ficar em pé */for(let i=0;i<out2.P.length;i+=3){const y=out2.P[i+1]-y0,z=out2.P[i+2];out2.P[i+1]=z;out2.P[i+2]=y+S.base-0.6;}for(let i=0;i<out2.F.length;i+=3){const a=out2.F[i+1];out2.F[i+1]=out2.F[i+2];out2.F[i+2]=a;}
+    let mx=-1e9,mn=1e9;for(let i=0;i<out2.P.length;i+=3){mx=Math.max(mx,out2.P[i]);mn=Math.min(mn,out2.P[i]);}const bw=(mx-mn)+8,bd=Math.max(12,S.sdep+10);const W=Math.round(bw/PX),H=Math.round(bd/PX);const bm=shapeMask(W,H,(X,Y)=>{const r=2;const dx=Math.max(r-X,0,X-(bw-r)),dy=Math.max(r-Y,0,Y-(bd-r));return Math.hypot(dx,dy)<=r;});
+    const bo={P:[],F:[]};extrude(bm,0,S.base,bo);const off=bo.P.length/3;for(let i=0;i<bo.P.length;i+=3){bo.P[i]+=mn-4;bo.P[i+1]+=-(bd/2)+S.sdep/2;}out.P=bo.P.concat(out2.P);out.F=bo.F.concat(out2.F.map(i=>i+off));}
+  /* centraliza */let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<out.P.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],out.P[i+k]);mx[k]=Math.max(mx[k],out.P[i+k]);}
+  for(let i=0;i<out.P.length;i+=3){out.P[i]-=(mn[0]+mx[0])/2;out.P[i+1]-=(mn[1]+mx[1])/2;out.P[i+2]-=mn[2];}out.size=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]];return out;}
+function stl(M){const n=M.F.length/3;const b=new ArrayBuffer(84+n*50),dv=new DataView(b);dv.setUint32(80,n,true);let o=84;for(let i=0;i<M.F.length;i+=3){o+=12;for(let k=0;k<3;k++){const v=M.F[i+k]*3;dv.setFloat32(o,M.P[v],true);dv.setFloat32(o+4,M.P[v+1],true);dv.setFloat32(o+8,M.P[v+2],true);o+=12;}o+=2;}return new Blob([b],{type:'model/stl'});}
+async function tmf(M,name){const te=new TextEncoder();let s='<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Designer">Lucra3D</metadata><resources><object id="1" name="'+esc(name)+'" type="model"><mesh><vertices>';
+  for(let i=0;i<M.P.length;i+=3)s+='<vertex x="'+(+M.P[i].toFixed(4))+'" y="'+(+M.P[i+1].toFixed(4))+'" z="'+(+M.P[i+2].toFixed(4))+'"/>';s+='</vertices><triangles>';for(let i=0;i<M.F.length;i+=3)s+='<triangle v1="'+M.F[i]+'" v2="'+M.F[i+1]+'" v3="'+M.F[i+2]+'"/>';s+='</triangles></mesh></object></resources><build><item objectid="1" transform="1 0 0 0 1 0 0 0 1 128 128 0"/></build></model>';
+  return window.lxConvCore.zipWrite([{name:'[Content_Types].xml',data:te.encode('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')},{name:'_rels/.rels',data:te.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')},{name:'3D/3dmodel.model',data:te.encode(s)}]);}
+/* ---------- prévia 3D simples ---------- */
+function draw(M){const cv=$i('gnCv');if(!cv)return;const R=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*R;cv.height=H*R;const x=cv.getContext('2d');x.setTransform(R,0,0,R,0,0);x.clearRect(0,0,W,H);if(!M||!M.F.length)return;
+  const yaw=-0.5,pit=0.75,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);const sc=Math.min(W,H)*0.8/Math.max(M.size[0],M.size[1],M.size[2]*2,1);const L=[];const P=M.P;const zc=M.size[2]/2;
+  const pr=i=>{const X=P[i*3],Y=P[i*3+1],Z=P[i*3+2]-zc;const xr=X*cy-Y*sy,yr=X*sy+Y*cy;return [xr,Z*cp+yr*sp,yr*cp-Z*sp];};
+  const step=Math.max(1,Math.ceil(M.F.length/3/80000));for(let i=0;i<M.F.length;i+=3*step){const a=pr(M.F[i]),b=pr(M.F[i+1]),c=pr(M.F[i+2]);const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nz/=l;ny/=l;if(nz<-0.02)continue;L.push([a[2]+b[2]+c[2],a,b,c,Math.max(.3,Math.min(1,.45+.45*nz-.3*ny))]);}
+  L.sort((p,q)=>q[0]-p[0]);const acc=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#ff7a1a';const hx=acc.length===7?[1,3,5].map(i=>parseInt(acc.slice(i,i+2),16)):[255,122,26];
+  for(const [,a,b,c,s] of L){x.beginPath();x.moveTo(W/2+a[0]*sc,H/2-a[1]*sc);x.lineTo(W/2+b[0]*sc,H/2-b[1]*sc);x.lineTo(W/2+c[0]*sc,H/2-c[1]*sc);x.closePath();x.fillStyle='rgb('+hx.map(v=>Math.round(v*s)).join(',')+')';x.fill();x.strokeStyle=x.fillStyle;x.lineWidth=.5;x.stroke();}}
+/* ---------- tela ---------- */
+let host=null,headF=null,M=null,tm=null;
+function field(id,lab,k,unit){return '<div><label for="'+id+'">'+t(lab)+(unit?' ('+unit+')':'')+'</label><input id="'+id+'" data-gk="'+k+'" inputmode="decimal" value="'+String(S[k]).replace('.',',')+'"></div>';}
+function ui(){if(!host)return;const ty=S.type;
+  host.innerHTML=headF('Geradores','Crie peças com texto prontas para imprimir: chaveiro com nome, letreiro de mesa e placa.',1)+
+  '<div class="cv-grid"><section class="card"><canvas class="gn-pv" id="gnCv" aria-label="'+t('Prévia 3D')+'"></canvas><div class="oc-hint" id="gnSz" style="margin-top:6px"></div>'+
+  '<div class="oc-act"><button type="button" class="btn" data-act="stl">⬇️ '+t('Baixar STL')+'</button><button type="button" class="btn sec" data-act="3mf">⬇️ '+t('Baixar 3MF')+'</button></div></section>'+
+  '<div style="display:flex;flex-direction:column;gap:16px"><section class="card"><div class="gn-types">'+[['key','🔑','Chaveiro'],['stand','🪧','Letreiro de mesa'],['plate','🏷️','Placa']].map(([v,i,l])=>'<button type="button" class="'+(ty===v?'on':'')+'" data-ty="'+v+'"><span>'+i+'</span>'+t(l)+'</button>').join('')+'</div>'+
+  '<label for="gnTx">'+t('Texto')+'</label><textarea id="gnTx" rows="2" maxlength="60" style="width:100%">'+esc(S.text)+'</textarea>'+
+  '<div class="oc-sub">'+t('Fonte')+'</div><div class="oc-chips">'+FONTS.map((f,i)=>'<button type="button" class="oc-chip'+(S.font===i?' on':'')+'" data-fn="'+i+'" style="font-family:'+f[1]+';font-weight:'+f[2]+'">'+f[0]+'</button>').join('')+'</div>'+
+  '<div class="tl-row oc-r3">'+field('gnH','Altura das letras','h','mm')+field('gnB','Espessura da base','base','mm')+field('gnR',ty==='plate'&&S.eng?'Profundidade':'Relevo do texto','rel','mm')+'</div>'+
+  (ty==='key'?'<div class="tl-row">'+field('gnBo','Borda em volta','border','mm')+'<div></div></div>'+'<div class="oc-tog"><span class="tx"><b>'+t('Argola para chaveiro')+'</b><small>'+t('Furo de 4,4 mm do lado esquerdo')+'</small></span><button type="button" class="oc-sw" role="switch" aria-label="'+t('Argola')+'" aria-checked="'+S.hole+'" data-tg="hole"></button></div>':'')+
+  (ty==='plate'?'<div class="tl-row oc-r3">'+field('gnW','Largura','w','mm')+field('gnPh','Altura','ph','mm')+field('gnRo','Cantos arredondados','round','mm')+'</div><div class="oc-tog"><span class="tx"><b>'+t('Texto gravado (baixo relevo)')+'</b><small>'+t('Desligado = texto em alto relevo')+'</small></span><button type="button" class="oc-sw" role="switch" aria-label="'+t('Gravado')+'" aria-checked="'+S.eng+'" data-tg="eng"></button></div>':'')+
+  (ty==='stand'?'<div class="tl-row">'+field('gnSd','Espessura das letras','sdep','mm')+'<div></div></div>':'')+'</section>'+
+  '<section class="card"><h2>🔒 '+t('No Completo')+' <span class="oc-hint" style="font-weight:500">· '+t('em breve')+'</span></h2><div class="mt-lock"><div>🖼️ <b>'+t('Logo e foto')+'</b> '+t('a partir de imagem')+'</div><div>🎨 <b>'+t('Multicolor')+'</b> '+t('texto e base em cores diferentes')+'</div><div>📚 <b>'+t('Lote')+'</b> '+t('vários nomes de uma vez')+'</div><div>🔲 <b>'+t('Placa com QR Code')+'</b></div><div>🍪 <b>'+t('Cortador de biscoito')+'</b>, '+t('letra caixa, luminária e litofania')+'</div></div></section></div></div>';
+  bind();regen();}
+let tmr=0;function regen(){clearTimeout(tmr);tmr=setTimeout(()=>{try{M=build();draw(M);const z=$i('gnSz');if(z)z.textContent=t('Tamanho')+': '+M.size.map(v=>Math.round(v*10)/10).join(' × ')+' mm · '+(M.F.length/3).toLocaleString()+' '+t('triângulos');}catch(e){console.error(e);}},150);}
+function bind(){const bk=host.querySelector('.tl-back');if(bk)bk.onclick=()=>window.lxTool&&window.lxTool('hub');
+  host.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{S.type=b.dataset.ty;keep();ui();});host.querySelectorAll('[data-fn]').forEach(b=>b.onclick=()=>{S.font=+b.dataset.fn;keep();ui();});
+  host.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{S[b.dataset.tg]=!S[b.dataset.tg];keep();ui();});
+  const tx=$i('gnTx');tx.oninput=()=>{S.text=tx.value.slice(0,60)||' ';keep();regen();};
+  const LIM={h:[3,80],base:[0.6,20],rel:[0.2,20],border:[0.5,15],w:[10,250],ph:[10,250],round:[0,50],sdep:[1,20]};
+  host.querySelectorAll('[data-gk]').forEach(e=>e.onchange=()=>{const k=e.dataset.gk,n=num(e.value),l=LIM[k];if(isFinite(n)&&n>=l[0]&&n<=l[1])S[k]=n;else tst(t('Valor fora do limite')+': '+l[0]+'–'+l[1]);keep();ui();});
+  host.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{if(!M)M=build();const nm=(S.text||'peca').replace(/[^\wÀ-ú -]/g,'').trim().slice(0,30)||'peca';const kind={key:'chaveiro',stand:'letreiro',plate:'placa'}[S.type];
+    const blob=b.dataset.act==='stl'?stl(M):await tmf(M,nm);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=kind+' - '+nm+(b.dataset.act==='stl'?'.stl':'.3mf');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);});}
+window.addEventListener('resize',()=>{if(host&&host.isConnected&&$i('gnCv'))draw(M);});
+window.lxGen=(el,hf)=>{host=el;headF=hf;ui();};
+window.lxGenCore={build,S};
+}catch(e){console.error(e)}})();
+</script>
+<!--GEN-END-->
 <!--TOOLS-BEGIN--> <!-- Ferramentas: escala, mix de tintas, problemas de impressão, orçamento prévio pelo arquivo -->
 <style id="toolsCss">
 #modeTool .tl-hd{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
@@ -2821,10 +3291,10 @@ const TOOLS=[
  ['esc','📏','Escala','Descubra a escala (%) para imprimir no tamanho certo ou caber na mesa.','free','Grátis'],
  ['tin','🎨','Mix de tintas','Escolha a cor que quer e veja a receita com as tintas que você tem.','free','Grátis'],
  ['prb','🛠️','Problemas de impressão','Fios, warping, camada solta, bolhas… descubra a causa e como resolver.','free','Grátis'],
- ['x1','🔄','Conversor 3MF','Leve o projeto do MakerWorld para a Snapmaker U1, Creator 5 e outras.','soon','Em breve'],
- ['x2','🧩','Separador 3MF','Separe a peça por cor e exporte uma mesa por cor.','soon','Em breve'],
+ ['conv','🔄','Conversor 3MF','Leve o projeto do MakerWorld para a Snapmaker U1, Creator 5 e outras.','lim','3 por mês grátis'],
+ ['sep','✂️','Separador 3MF','Separe a peça por cor e exporte uma mesa por cor, um 3MF por cor ou STL.','free','Grátis'],
  ['x3','🧊','Estúdio 3D','Pintar, cortar com encaixe, cortar por cor e juntar peças.','soon','Em breve'],
- ['x4','✨','Geradores','Chaveiros, letreiros, placa QR, logo 3D, cortador de biscoito…','soon','Em breve'],
+ ['gen','✨','Geradores','Chaveiro com nome, letreiro de mesa e placa com texto, prontos para imprimir.','free','Grátis'],
  ['x5','🌈','Mix de filamento','Degradê e troca de cores por camada com o seu estoque.','soon','Em breve']];
 function build(){
   const nav=document.querySelector('nav.tabs');if(!nav||$i('tabTool'))return;
@@ -2847,6 +3317,9 @@ function head(title,sub,back){return (back?'<button type="button" class="tl-back
 function render(){
   if(view==='hub'){sec.innerHTML=head('Ferramentas','Tudo para preparar, personalizar e vender suas peças, no celular ou no computador.')+'<div class="tl-grid">'+TOOLS.map(([k,e,n,d,b,bl])=>'<button type="button" class="tl-c" data-v="'+k+'"'+(b==='soon'?' disabled':'')+'><span class="ic">'+e+'</span><b>'+t(n)+'</b><p>'+t(d)+'</p><span class="tl-bd '+b+'">'+t(bl)+'</span></button>').join('')+'</div>';}
   else if(view==='esc')renderEsc();else if(view==='tin')renderTin();else if(view==='prb')renderPrb();else if(view==='orc'){if(window.lxOrc)window.lxOrc(sec,head);else{view='hub';render();return;}}
+  else if(view==='gen'){if(window.lxGen)window.lxGen(sec,head);else{view='hub';render();return;}}
+  else if(view==='sep'){if(window.lxSep)window.lxSep(sec,head);else{view='hub';render();return;}}
+  else if(view==='conv'){if(window.lxConv)window.lxConv(sec,head);else{view='hub';render();return;}}
   else if(view==='mon'){if(window.lxMont)window.lxMont(sec,head);else{view='hub';render();return;}}
   else{view='hub';render();return;}
   window.lxToolView=view;try{document.dispatchEvent(new Event('lxsync'))}catch(e){}
@@ -3111,11 +3584,11 @@ html.ss-natal .upd.show{margin-top:34px;border-radius:14px}
 </style>
 <script>
 (()=>{try{
-  const I={"fdm": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "res": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "ges": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "pro": ["M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17z"], "doe": ["M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3 4.6 4.6 0 0 1 9 3c-2 4.6-9 9-9 9z", "M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3z"], "ins": ["M4 15v4h16v-4M12 3v12M8 11l4 4 4-4", "M4 15v4h16v-4z"], "Filamento": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "Resina": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "Lote": ["M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5", "M12 3 3 7.5l9 4.5 9-4.5z"], "Inicio": ["M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", "M9 21v-6h6v6z"], "Pedidos": ["M8 3h8v4H8zM6 5H5v16h14V5h-1M9 12h6M9 16h4", "M8 3h8v4H8z"], "Clientes": ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3 3 0 0 1 0 6M18 14c2.5.6 4 2.8 4 6", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"], "Catalogo": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"], "Estoque": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "Impressoras": ["M4 3h16v18H4zM4 8h16M10 8v3l2 2 2-2V8M8 17h8", "M8 15h8v3H8z"], "Manutencao": ["M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3z", "M14.5 6.5a4 4 0 0 0 5 5 4 4 0 0 0-5-5z"], "Financeiro": ["M3 20h18M6 16v-4M11 16V8M16 16v-6", "M9.5 8h3v8h-3z"], "Loja": ["M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-5h6v5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0", "M9 20v-5h6v5z"], "Personalizar": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM13.5 7.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "Backup": ["M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18zM12 11v6M9.5 13.5 12 11l2.5 2.5", "M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"], "Pecas": ["M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1", "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"], "Gastos": ["M3 7h18v12H3zM3 11h18M7 15h4", "M3 7h18v4H3z"], "Sup": ["M4 5h16v11H9l-5 4zM8 10h8M8 13h5", "M4 5h16v11H9l-5 4z"], "orc": ["M4 20 20 4M7 20H4v-3M14 4h6v6M8 12l4 4", "M4 20 20 4l-3 0-13 13z"], "mon": ["M9 3h6v4H9zM5 9h6v6H5zM13 9h6v6h-6zM9 17h6v4H9z", "M5 9h6v6H5z"], "esc": ["M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2", "M3 17 17 3l4 4L7 21z"], "tin": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "prb": ["M12 3 2 20h20zM12 9v5M12 17v.5", "M12 3 2 20h20z"], "hub": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"]};
+  const I={"fdm": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "res": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "ges": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "pro": ["M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17z"], "doe": ["M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3 4.6 4.6 0 0 1 9 3c-2 4.6-9 9-9 9z", "M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3z"], "ins": ["M4 15v4h16v-4M12 3v12M8 11l4 4 4-4", "M4 15v4h16v-4z"], "Filamento": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M21 12h2", "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], "Resina": ["M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10", "M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"], "Lote": ["M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5", "M12 3 3 7.5l9 4.5 9-4.5z"], "Inicio": ["M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", "M9 21v-6h6v6z"], "Pedidos": ["M8 3h8v4H8zM6 5H5v16h14V5h-1M9 12h6M9 16h4", "M8 3h8v4H8z"], "Clientes": ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3 3 0 0 1 0 6M18 14c2.5.6 4 2.8 4 6", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"], "Catalogo": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"], "Estoque": ["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", "M3 7.5l9 4.5 9-4.5L12 3z"], "Impressoras": ["M4 3h16v18H4zM4 8h16M10 8v3l2 2 2-2V8M8 17h8", "M8 15h8v3H8z"], "Manutencao": ["M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3z", "M14.5 6.5a4 4 0 0 0 5 5 4 4 0 0 0-5-5z"], "Financeiro": ["M3 20h18M6 16v-4M11 16V8M16 16v-6", "M9.5 8h3v8h-3z"], "Loja": ["M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-5h6v5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0", "M9 20v-5h6v5z"], "Personalizar": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM13.5 7.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "Backup": ["M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18zM12 11v6M9.5 13.5 12 11l2.5 2.5", "M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"], "Pecas": ["M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1", "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"], "Gastos": ["M3 7h18v12H3zM3 11h18M7 15h4", "M3 7h18v4H3z"], "Sup": ["M4 5h16v11H9l-5 4zM8 10h8M8 13h5", "M4 5h16v11H9l-5 4z"], "orc": ["M4 20 20 4M7 20H4v-3M14 4h6v6M8 12l4 4", "M4 20 20 4l-3 0-13 13z"], "mon": ["M9 3h6v4H9zM5 9h6v6H5zM13 9h6v6h-6zM9 17h6v4H9z", "M5 9h6v6H5z"], "conv": ["M4 7h12l-3-3M20 17H8l3 3M4 7v4M20 17v-4", "M4 7h12l-3-3z"], "gen": ["M12 3l2.4 5.6L20 9.5l-4.3 3.9 1.2 5.9L12 16.4 7.1 19.3l1.2-5.9L4 9.5l5.6-.9z", "M12 3l2.4 5.6L20 9.5l-4.3 3.9 1.2 5.9L12 16.4 7.1 19.3l1.2-5.9L4 9.5l5.6-.9z"], "sep": ["M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12", "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"], "esc": ["M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2", "M3 17 17 3l4 4L7 21z"], "tin": ["M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-2-.6-1.1.1-2.5 1.4-2.5H17a4 4 0 0 0 4-4C21 7 17 3 12 3z", "M6 11a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM8.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"], "prb": ["M12 3 2 20h20zM12 9v5M12 17v.5", "M12 3 2 20h20z"], "hub": ["M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "M13 4h7v7h-7z"]};
   const ic=k=>'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="'+I[k][1]+'" fill="currentColor" opacity=".22"/><path d="'+I[k][0]+'" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   /* [tab, ícone, rótulo, tipo] tipo: t=aba normal, l=lote, c=só no Completo (abre a Gestão), k=palavras para achar a sub-aba */
   const MAP=[['Calcular',[['tabFdm','fdm'],['tabRes','res'],['@lote','Lote','Lote e preço por unidade']]],
-    ['Ferramentas',[['@tool','orc','Orçamento prévio','orc'],['@tool','mon','Conferir montagem','mon'],['@tool','esc','Escala','esc'],['@tool','tin','Mix de tintas','tin'],['@tool','prb','Problemas de impressão','prb'],['@tool','hub','Todas as ferramentas','hub']]],
+    ['Ferramentas',[['@tool','orc','Orçamento prévio','orc'],['@tool','mon','Conferir montagem','mon'],['@tool','conv','Conversor 3MF','conv'],['@tool','sep','Separador 3MF','sep'],['@tool','gen','Geradores','gen'],['@tool','esc','Escala','esc'],['@tool','tin','Mix de tintas','tin'],['@tool','prb','Problemas de impressão','prb'],['@tool','hub','Todas as ferramentas','hub']]],
     ['Gestão',[['@c','Inicio','Início',['Início','Inicio','Painel','Resumo']],['@c','Pedidos','Pedidos',['Pedido']],['@c','Clientes','Clientes',['Cliente']],['@c','Catalogo','Catálogo',['Catálogo','Catalogo','Vitrine']],['@c','Estoque','Estoque',['Estoque']],['@c','Impressoras','Impressoras',['Impressora']],['@c','Pecas','Peças e insumos',['Peças','Pecas','insumo']],['@c','Manutencao','Manutenção',['Manuten']],['@c','Financeiro','Financeiro',['Financ']]]],
     ['Minha conta',[['@c','Loja','Minha loja e PIX',['Loja','PIX']],['@c','Personalizar','Personalizar',['Personaliz']],['@c','Backup','Backup',['Backup']],['tabPro','pro'],['tabDoe','doe'],['tabIns','ins']]]];
   const P=()=>{try{return typeof PRO!=='undefined'?PRO:null;}catch(e){return null;}};

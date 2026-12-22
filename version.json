@@ -2,8 +2,8 @@
   "version": "1.5.7",
   "notas": "Fundo novo com ícones 3D (estilo WhatsApp) para todos. No Completo, dá para trocar em Personalizar.",
   "aviso": {
-    "id": "ferramentas-2026-12d",
+    "id": "ferramentas-2026-12e",
     "titulo": "🧰 Novidades no Lucra3D!",
-    "texto": "Nova aba Ferramentas (grátis): Orçamento prévio pelo arquivo (filamento e resina, com as opções do Chitubox e do Lychee) e Conferir montagem agora conferem se a peça cabe na área de impressão da SUA impressora (escolha marca e modelo). Também: Escala, Mix de tintas e Problemas de impressão. Se ainda não apareceu, feche e abra o app de novo."
+    "texto": "Novas ferramentas: Conversor 3MF (leva projetos do MakerWorld/Bambu para a Snapmaker U1, Creator 5 e mais 500 impressoras, 3 por mês grátis), Separador 3MF (uma mesa por cor, 3MF ou STL por cor) e Geradores (chaveiro com nome, letreiro de mesa e placa). Se ainda não apareceu, feche e abra o app de novo."
   }
 }
