@@ -15,7 +15,7 @@ jobs:
       - name: Baixar perfis do OrcaSlicer
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/OrcaSlicer/OrcaSlicer orca
-          cd orca && git sparse-checkout set resources/profiles/Flashforge resources/profiles/Snapmaker resources/profiles/Creality resources/profiles/Elegoo resources/profiles/Anycubic resources/profiles/Prusa resources/profiles/Qidi resources/profiles/Sovol resources/profiles/Artillery resources/profiles/Voron resources/profiles/BBL resources/profiles/OrcaFilamentLibrary
+          cd orca && git sparse-checkout set resources/profiles
           echo "ORCA_REV=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
       - name: Gerar e testar
         run: |

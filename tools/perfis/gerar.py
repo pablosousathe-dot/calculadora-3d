@@ -9,19 +9,21 @@ e perfis/index.json com a lista para a busca.
 """
 import json, os, re, sys, hashlib
 
-VENDORS = ['Snapmaker','Flashforge','Creality','Elegoo','Anycubic','Prusa','Qidi','Sovol','Artillery','Voron','BBL']
+PULA = {'OrcaFilamentLibrary', 'OrcaArena'}
+def vendors(root):
+    return sorted(f[:-5] for f in os.listdir(root) if f.endswith('.json') and f[:-5] not in PULA and os.path.isdir(os.path.join(root, f[:-5])))
 FOCO = {'Snapmaker U1','Flashforge Creator 5','Flashforge Creator 5 Pro'}
 TYPES = ['PLA','PETG','ABS','ASA','TPU','PLA-CF','PETG-CF','PA','PC','PVA']
 META = {'type','name','inherits','from','setting_id','instantiation','include','renamed_from','description','compatible_printers','compatible_printers_condition','compatible_prints','compatible_prints_condition','version','is_custom_defined','filament_id'}
 
 def load_vendor(root, v):
-    d = json.load(open(os.path.join(root, v + '.json'), encoding='utf-8'))
+    d = json.load(open(os.path.join(root, v + '.json'), encoding='utf-8-sig'))
     out = {'machine': {}, 'process': {}, 'filament': {}, 'model': {}}
     for kind, key in (('machine', 'machine_list'), ('process', 'process_list'), ('filament', 'filament_list'), ('model', 'machine_model_list')):
         for it in d.get(key, []):
             p = os.path.join(root, v, it['sub_path'])
             try:
-                out[kind][it['name']] = json.load(open(p, encoding='utf-8'))
+                out[kind][it['name']] = json.load(open(p, encoding='utf-8-sig'))
             except Exception as e:
                 print('aviso: nao li', p, e, file=sys.stderr)
     return out
@@ -58,8 +60,11 @@ def main(root, outdir):
     lib = load_vendor(root, 'OrcaFilamentLibrary') if os.path.exists(os.path.join(root, 'OrcaFilamentLibrary.json')) else {'machine': {}, 'process': {}, 'filament': {}, 'model': {}}
     os.makedirs(os.path.join(outdir, 'm'), exist_ok=True)
     index = []
-    for v in VENDORS:
-        pool = load_vendor(root, v)
+    for v in vendors(root):
+        try:
+            pool = load_vendor(root, v)
+        except Exception as e:
+            print('aviso: marca', v, e, file=sys.stderr); continue
         res, find = resolver([pool, lib])
         for name, raw in pool['machine'].items():
             if raw.get('instantiation') != 'true': continue
@@ -73,6 +78,19 @@ def main(root, outdir):
                 if pr.get('instantiation') != 'true': continue
                 cp = pr.get('compatible_printers') or []
                 if name in cp:
+                    c = res('process', pn)
+                    if c: procs.append((pn, c))
+            if not procs:
+                # marcas que não listam as impressoras: usa os processos 'soltos' que servem para o bico
+                nz = str(nd[0] if isinstance(nd, list) else nd)
+                for pn, pr in pool['process'].items():
+                    if pr.get('instantiation') != 'true' or pr.get('compatible_printers'): continue
+                    cond = pr.get('compatible_printers_condition') or ''
+                    mm = re.search(r'nozzle_diameter\[0\]\s*==\s*([\d.]+)', cond)
+                    if mm and abs(float(mm.group(1)) - float(nz)) > 1e-6: continue
+                    mp = re.search(r'printer_model\s*==\s*\\?"([^"\\]+)', cond)
+                    if mp and mp.group(1) != model: continue
+                    if not mm and re.search(r'@\S*\d\.\d', pn) and nz not in pn: continue
                     c = res('process', pn)
                     if c: procs.append((pn, c))
             byl = {}
@@ -95,6 +113,12 @@ def main(root, outdir):
                 generic = 1 if fn.lower().startswith('generic') else 0
                 score = (-generic, len(fn))
                 if t not in fils or score < fils[t][0]: fils[t] = (score, fn, c)
+            for t in TYPES:
+                if t in fils: continue
+                # genérico da biblioteca do OrcaSlicer
+                fn = 'Generic %s @System' % t
+                c = res('filament', fn)
+                if c: fils[t] = ((9, 0), fn, c)
             filaments = {t: {'name': fn, 'cfg': c} for t, (s, fn, c) in fils.items()}
             if not processes or 'PLA' not in filaments:
                 continue
