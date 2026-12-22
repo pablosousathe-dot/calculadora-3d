@@ -2,8 +2,8 @@
   "version": "1.5.7",
   "notas": "Fundo novo com ícones 3D (estilo WhatsApp) para todos. No Completo, dá para trocar em Personalizar.",
   "aviso": {
-    "id": "ferramentas-2026-12b",
+    "id": "ferramentas-2026-12c",
     "titulo": "🧰 Novidades no Lucra3D!",
-    "texto": "Nova aba Ferramentas (grátis): Conferir montagem (monta o 3MF ou várias STL e avisa peça faltando, escala errada e opções de cabeça/corpo), Orçamento prévio pelo arquivo, Escala, Mix de tintas e Problemas de impressão. Multicolor agora conta purga e torre no custo. Se ainda não apareceu, feche e abra o app de novo."
+    "texto": "Nova aba Ferramentas (grátis): Orçamento prévio pelo arquivo agora também para RESINA (com as opções do Chitubox e do Lychee: exposição, levantamento, suportes, inclinação, oco e quantas peças cabem na tela), Conferir montagem (3MF/várias STL), Escala, Mix de tintas e Problemas de impressão. Se ainda não apareceu, feche e abra o app de novo."
   }
 }

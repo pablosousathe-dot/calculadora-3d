@@ -2293,6 +2293,63 @@ const brlX=v=>{try{return brl(v)}catch(e){return 'R$ '+fmt(v,2)}};
 const isPro=()=>{try{return typeof PRO!=='undefined'&&!!PRO.active}catch(e){return false}};
 const PR=(()=>{try{return PRINTERS}catch(e){return []}})();
 const DENS={PLA:1.24,PETG:1.27,ABS:1.04,ASA:1.07,TPU:1.21,'PA (Nylon)':1.14,PC:1.2,Resina:1.1};
+
+/* ---------- resina (nomes como no Chitubox e no Lychee) ---------- */
+const RS=(()=>{try{return RESINS}catch(e){return []}})();
+const RT={'Padrão':1.10,'ABS-like':1.12,'Lavável em água':1.10,'8K / alta definição':1.12,'Flexível':1.08,'Odontológica / alta precisão':1.15};
+function rinfo(){return RS.find(x=>x.marca===S.rm&&x.modelo===S.rmo)||RS[0]||{marca:'',modelo:'',w:40,vida:5000,tela:300,tela_h:2000};}
+function rdef(p){const m=(p.marca+' '+p.modelo).toLowerCase();
+  if(/saturn 4 ultra|mars 5 ultra|mono 4 ultra|tilt|m7 pro|mighty revo/.test(m))return {tilt:1,exp:2.2,bexp:25,bl:4,lift:3,ls:180,rs:240,off:0,ov:2.6};
+  if(/photon \(original\)|photon s\b|photon zero|^elegoo mars$|mars pro|mars c\b|ld-002|wanhao|halot sky/.test(m))return {exp:8,bexp:60,bl:6,lift:6,ls:60,rs:150,off:1};
+  return {exp:2.5,bexp:30,bl:5,lift:5,ls:80,rs:180,off:0.5};}
+function scr(p){const m=(p.marca+' '+p.modelo).toLowerCase();
+  if(/max|mega|jupiter|ultra 16k max/.test(m))return [298,164];
+  if(/saturn 3|saturn 4|m5|m7|mighty|mage|gktwo|halot ray|mono x2/.test(m))return [218,123];
+  if(/saturn|mono x|halot sky|sonic xl|lumi|mono m3 plus/.test(m))return [192,120];
+  if(/mini|mars|mono 4|mono 2|mono se|mono\b|zero|halot one|photon s|photon \(original\)|ld-002/.test(m))return [153,77];
+  return [192,120];}
+function fitCount(G,p){const [W,H]=scr(p),gap=3,dx=G.dx+(S.rsup!=='Sem'&&S.raft?4:1),dy=G.dy+(S.rsup!=='Sem'&&S.raft?4:1);
+  const f=(a,b)=>Math.floor((W+gap)/(a+gap))*Math.floor((H+gap)/(b+gap));return {n:Math.max(f(dx,dy),f(dy,dx)),W,H};}
+const rv=(k,def)=>S[k]!=null&&S[k]!==''&&isFinite(S[k])?+S[k]:def;
+function estRes(){const sc=S.scale/100;let Q=orient(S.P,S.ori,sc);
+  if(S.tilt){const a=S.tilt*Math.PI/180,c=Math.cos(a),s=Math.sin(a);const n=new Float32Array(Q.length);for(let i=0;i<Q.length;i+=3){const y=Q[i+1],z=Q[i+2];n[i]=Q[i];n[i+1]=y*c-z*s;n[i+2]=y*s+z*c;}Q=n;}
+  const G=analyze(Q,45);S.G=G;S.Q=Q;const p=rinfo(),d=rdef(p);const lh=S.rl||0.05;const supOn=S.rsup!=='Sem';
+  const lift=supOn?5:0,raftH=supOn&&S.raft?0.8:0;const Z=G.dz+lift+raftH;const layers=Math.max(1,Math.ceil(Z/lh));const bl=Math.min(layers,Math.max(0,Math.round(rv('rbl',d.bl))));
+  const trapped=S.hol&&!S.holes;let partV=G.V;if(S.hol&&!trapped)partV=Math.min(G.V,G.A*Math.max(0.8,rv('wall',2))*0.95);
+  const dn={Leve:0.05,'Médio':0.08,Pesado:0.13}[S.rsup]||0;
+  const supV=supOn?Math.min(G.V*0.6+50,G.supV*dn*0.6+G.supA*0.25+G.dx*G.dy*0.12*lift*dn+G.foot*lift*dn*1.5):0;const raftV=raftH?G.dx*G.dy*0.6*raftH:0;
+  const q=Math.max(1,Math.min(500,Math.round(rv('qtd',1))));const ml1=(partV+supV+raftV)/1000;const ml=ml1*q;const rho=RT[S.rt]||1.1;
+  const exp=rv('rexp',d.exp),bexp=rv('rbexp',d.bexp),off=rv('roff',d.off);let ov;
+  if(d.tilt&&S.rlift==null&&S.rls==null&&S.rrs==null)ov=d.ov;else{const L=rv('rlift',d.lift),ls=Math.max(1,rv('rls',d.ls)),rs=Math.max(1,rv('rrs',d.rs));ov=L/(ls/60)+L/(rs/60);}
+  const ts=bl*(bexp+ov+off)+(layers-bl)*(exp+ov+off)+(q>1?0:0);
+  return {res:1,ml,ml1,g:ml*rho,t:ts/3600,layers,lh,G,q,Z,fit:fitCount(G,p),trapped,parts:{peca:partV/1000*q,sup:(supV+raftV)/1000*q},p};}
+function priceRes(R){const p=R.p;const g=k=>{try{return st[k]}catch(e){return undefined}};const nzz=v=>{const n=nm(v);return isFinite(n)?n:0;};
+  const dens=nzz(g('r_dens'))||1.1,tam=nzz(g('r_tam'));let pml=tam>0?(g('r_und')==='ml'?nzz(g('r_preco'))/tam:nzz(g('r_preco'))/(tam/dens)):0;if(!pml)pml=0.15;
+  const tt=R.t;const W=nzz(g('r_wown'))||p.w||40,V=nzz(g('r_vown'))||p.vida||5000,TP=nzz(g('r_town'))||p.tela||0,TH=nzz(g('r_thown'))||p.tela_h||0;
+  const res=R.ml*(1+nzz(g('r_perda'))/100)*pml,en=W/1000*tt*(nzz(g('r_kwh'))||1),dep=V>0?nzz(g('r_valor'))/V*tt:0,tela=TH>0?TP/TH*tt:0,fep=nzz(g('r_feph'))>0?nzz(g('r_fep'))/nzz(g('r_feph'))*tt:0,ipa=nzz(g('r_ipa'));
+  const prod=res+en+dep+tela+fep+ipa;const fal=prod*nzz(g('r_falha'))/100;const custo=prod+fal;const mg=nm(g('r_margem'));return {custo,preco:custo*(1+(isFinite(mg)?mg:100)/100)};}
+function inp(id,lab,k,def,unit){return '<div><label for="'+id+'">'+t(lab)+(unit?' ('+unit+')':'')+'</label><input id="'+id+'" data-rk="'+k+'" inputmode="decimal" value="'+String(S[k]!=null&&S[k]!==''?S[k]:def).replace('.',',')+'"></div>';}
+function resCfg(){const p=rinfo(),d=rdef(p);const brands=[...new Set(RS.map(x=>x.marca))];const models=RS.filter(x=>x.marca===S.rm);const supOn=S.rsup!=='Sem';const [W,H]=scr(p);
+  return '<div class="tl-row"><div><label for="ocRMa">'+t('Marca')+'</label><select id="ocRMa">'+brands.map(b=>'<option'+(b===S.rm?' selected':'')+'>'+b+'</option>').join('')+'</select></div><div><label for="ocRMo">'+t('Modelo')+'</label><select id="ocRMo">'+models.map(x=>'<option'+(x.modelo===S.rmo?' selected':'')+'>'+x.modelo+'</option>').join('')+'</select></div></div>'+
+  '<div class="oc-blue">✨ '+t('Mesmos nomes do Chitubox e do Lychee. Ao escolher o modelo, o app já preenche exposição e levantamento com o padrão dessa impressora')+(d.tilt?' ('+t('liberação inclinada / tilt')+')':'')+' · '+t('tela')+' ≈ '+W+' × '+H+' mm.</div>'+
+  '<div class="tl-row"><div><label for="ocRt">'+t('Tipo de resina')+'</label><select id="ocRt">'+Object.keys(RT).map(x=>'<option'+(x===S.rt?' selected':'')+'>'+t(x)+'</option>').join('')+'</select></div>'+inp('ocQtd','Quantidade de peças','qtd',1)+'</div>'+
+  '<div class="oc-sub">'+t('Altura da camada (mm)')+'</div>'+chips('rl',[[0.025,'0,025'],[0.03,'0,03'],[0.05,'0,05'],[0.08,'0,08']],S.rl)+
+  '<div class="oc-sub">'+t('Exposição')+'</div><div class="tl-row">'+inp('ocBl','Camadas de base','rbl',d.bl)+inp('ocExp','Tempo de exposição','rexp',d.exp,'s')+'</div><div class="tl-row">'+inp('ocBexp','Exposição da base','rbexp',d.bexp,'s')+inp('ocOff','Atraso com luz apagada','roff',d.off,'s')+'</div>'+
+  '<div class="oc-sub">'+t('Levantamento')+'</div><div class="tl-row">'+inp('ocLift','Distância de elevação','rlift',d.lift,'mm')+inp('ocLs','Velocidade de elevação','rls',d.ls,'mm/min')+'</div><div class="tl-row">'+inp('ocRs','Velocidade de retração','rrs',d.rs,'mm/min')+'<div></div></div>'+
+  '<div class="oc-sub">'+t('Suportes')+'</div>'+chips('rsup',[['Sem','Sem suporte'],['Leve','Leve'],['Médio','Médio'],['Pesado','Pesado']],S.rsup)+'<div class="oc-hint" style="margin-top:-4px">'+t('Leve para miniaturas e detalhes · Médio é o padrão · Pesado para peças grandes')+'</div>'+
+  (supOn?tg('raft','Raft (base)','Base embaixo dos suportes para grudar na plataforma',S.raft):'')+
+  '<div class="oc-sub">'+t('Inclinação da peça')+'</div>'+chips('tilt',[[0,'0° (reta)'],[15,'15°'],[30,'30°'],[45,'45°']],S.tilt)+'<div class="oc-hint" style="margin-top:-4px">'+t('Inclinar ajuda a soltar do FEP, mas aumenta a altura e o tempo.')+'</div>'+
+  tg('hol','Oco (hollow)','Deixa a peça oca por dentro e gasta menos resina',S.hol)+
+  (S.hol?'<div class="oc-box"><div class="tl-row">'+inp('ocWall','Espessura da parede','wall',2,'mm')+'<div></div></div>'+tg('holes','Furos de drenagem','Sem furo a resina fica presa dentro: gasta igual e pode rachar',S.holes)+'</div>':'');}
+function resResHTML(R){const P=priceRes(R);const f=R.fit;const bits=[t('peça')+' '+fmt(R.parts.peca,1)+' ml'];if(R.parts.sup>0.05)bits.push(t('suporte/raft')+' '+fmt(R.parts.sup,1)+' ml');
+  const fitTx=f.n<1?'<div class="mt-it bad" style="margin-top:10px"><span>❌</span><div>'+t('Não cabe na tela')+' ('+f.W+' × '+f.H+' mm). <small>'+t('Diminua a escala, deite a peça ou incline.')+'</small></div></div>':
+    '<div class="mt-it '+(R.q>f.n?'warn':'ok')+'" style="margin-top:10px"><span>'+(R.q>f.n?'⚠️':'🧩')+'</span><div>'+t('Cabem até')+' <b>'+f.n+'</b> '+t(f.n>1?'peças iguais na tela':'peça na tela')+' ('+f.W+' × '+f.H+' mm).<small>'+(R.q>f.n?t('Você pediu')+' '+R.q+': '+t('vai precisar de mais de uma impressão.'):t('Na resina, imprimir 1 ou várias leva quase o mesmo tempo.'))+'</small></div></div>';
+  return '<div class="oc-kp"><div class="oc-k"><small>'+t('Resina')+(R.q>1?' ('+R.q+' '+t('peças')+')':'')+'</small><b>'+fmt(R.ml,1)+' ml</b><span>≈ '+fmt(R.g,0)+' g · '+bits.join(' + ')+'</span></div><div class="oc-k"><small>'+t('Tempo')+'</small><b>'+hm(R.t)+'</b><span>'+R.layers+' '+t('camadas de')+' '+fmt(R.lh,3)+' mm · '+t('altura')+' '+fmt(R.Z,0)+' mm</span></div></div>'+fitTx+
+  (R.trapped?'<div class="mt-it bad" style="margin-top:8px"><span>⚠️</span><div>'+t('Oca sem furo de drenagem')+'<small>'+t('A resina fica presa dentro: o cálculo conta como maciça.')+'</small></div></div>':'')+
+  '<div class="oc-pr"><span style="flex:1"><small class="oc-hint" style="display:block;margin:0">'+t('Preço sugerido (com sua margem da calculadora de resina)')+'</small><b>'+brlX(P.preco)+'</b>'+(R.q>1?'<small class="oc-hint" style="display:block;margin:0">'+brlX(P.preco/R.q)+' '+t('por peça')+'</small>':'')+'</span><span class="oc-hint">'+t('custo')+' '+brlX(P.custo)+'</span></div>'+
+  '<p class="oc-hint">⚠️ '+t('Estimativa (margem de 10 a 15%). Mão de obra, embalagem e pós-cura entram na calculadora. Depois de fatiar no Chitubox ou no Lychee, use o valor real.')+'</p>'+
+  '<div class="oc-act"><button type="button" class="btn" data-act="calc">🧪 '+t('Levar para a calculadora de resina')+'</button><button type="button" class="btn sec" data-act="copy">📋 '+t('Copiar resumo')+'</button></div>';}
+
 /* classe de velocidade de cada impressora (para o tempo) */
 function pclass(m){const s=(m||'').toLowerCase();
   if(/bambu|x1|p1s|p1p|a1|h2d|h2s|k1|k2|creality hi|kobra s1|kobra 3|kobra 2|centauri|neptune 4|qidi|voron|u1|creator 5|ad5m|adventurer 5|sovol sv08|sv07|elegoo|core one|mk4|ender[- ]?3 v3/.test(s))return {Q:7.5,ov:4.5,fl:50,inf:15,lw:0.42};
@@ -2341,14 +2398,16 @@ function analyze(Q,ang){let V=0,A=0,mnx=1e9,mny=1e9,mnz=1e9,mxx=-1e9,mxy=-1e9,mx
     else if(nzn<lim&&zmin-mnz>0.3){const pa=ar*(-nzn);supA+=pa;sup+=pa*zc;}}
   if(V<0)V=-V;return {V,A,supA,supV:sup,foot,dx:mxx-mnx,dy:mxy-mny,dz:mxz-mnz,mn:[mnx,mny,mnz]};}
 /* ---------- estado ---------- */
-const S={file:null,name:'',P:null,colors:1,ori:0,scale:100,marca:'',modelo:'',mat:'PLA',bico:0.4,layer:0.2,inf:null,infO:'',walls:2,fl:null,sup:true,stype:'arvore',sty:'Orgânica',where:'mesa',ang:30,zd:0.2,brim:'auto',tower:true,G:null};
+const S={file:null,name:'',P:null,colors:1,ori:0,scale:100,marca:'',modelo:'',mat:'PLA',bico:0.4,layer:0.2,inf:null,infO:'',walls:2,fl:null,sup:true,stype:'arvore',sty:'Orgânica',where:'mesa',ang:30,zd:0.2,brim:'auto',tower:true,G:null,tipo:'fdm',rm:'',rmo:'',rt:'Padrão',rl:0.05,rsup:'Médio',raft:true,tilt:0,hol:false,holes:true,qtd:1};
 const LS='calc3d.orc.uso';const ym=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1);};
 const used=()=>{try{const u=JSON.parse(localStorage.getItem(LS)||'{}');return u.m===ym()?u.n:0}catch(e){return 0}};
 const addUse=()=>{try{localStorage.setItem(LS,JSON.stringify({m:ym(),n:used()+1}))}catch(e){}};
 try{const pr=JSON.parse(localStorage.getItem('calc3d.orc')||'{}');Object.assign(S,pr);S.P=null;S.G=null;S.file=null;}catch(e){}
-const keep=()=>{try{const {file,P,G,name,...r}=S;localStorage.setItem('calc3d.orc',JSON.stringify(r))}catch(e){}};
+const keep=()=>{try{const {file,P,G,Q,name,...r}=S;localStorage.setItem('calc3d.orc',JSON.stringify(r))}catch(e){}};
+if(S.mat==='Resina'){S.tipo='res';S.mat='PLA';}
+if(!S.rm){try{S.rm=document.getElementById('r_marca').value;S.rmo=document.getElementById('r_modelo').value;}catch(e){}}
 if(!S.marca){try{S.marca=document.getElementById('marca').value;S.modelo=document.getElementById('modelo').value;}catch(e){}}
-function est(){if(!S.P)return null;const sc=S.scale/100;const Q=orient(S.P,S.ori,sc);const G=analyze(Q,S.ang);S.G=G;S.Q=Q;
+function est(){if(!S.P)return null;if(S.tipo==='res')return estRes();const sc=S.scale/100;const Q=orient(S.P,S.ori,sc);const G=analyze(Q,S.ang);S.G=G;S.Q=Q;
   const pm=S.marca+' '+S.modelo;const pc=pclass(pm);const lw=S.bico*1.05;const lh=S.layer;const layers=Math.max(1,Math.ceil(G.dz/lh));
   if(S.mat==='Resina'){const supF=S.sup?0.28:0;const ml=G.V*(1+supF)/1000;const lr=Math.max(1,Math.ceil(G.dz/0.05));const tm=lr*(2.6+4.2)/3600;return {res:1,ml,g:ml*DENS.Resina,t:tm,layers:lr,G};}
   const shell=Math.min(G.V,G.A*Math.max(S.walls*lw,0.8));const inf=(S.inf==='o'?nm(S.infO):(S.inf??pc.inf));const infill=Math.max(0,G.V-shell)*Math.min(100,Math.max(0,isFinite(inf)?inf:pc.inf))/100;
@@ -2374,11 +2433,11 @@ function draw(cv){if(!cv)return;const R=window.devicePixelRatio||1;const W=cv.cl
   const span=Math.max(G.dx,G.dy)*1.2+G.dz;const s=Math.min(W,H)*0.72/Math.max(span,1);const ox=W/2,oy=H*0.6+G.dz*s*0.15;
   const bw=Math.max(G.dx,G.dy)*0.8+10;const bed=[[cx-bw,cy-bw],[cx+bw,cy-bw],[cx+bw,cy+bw],[cx-bw,cy+bw]].map(([X,Y])=>pj(X,Y,z0));
   x.beginPath();bed.forEach(([u,v],i)=>i?x.lineTo(ox+u*s,oy+v*s):x.moveTo(ox+u*s,oy+v*s));x.closePath();x.fillStyle='rgba(128,128,128,.14)';x.fill();x.strokeStyle='rgba(128,128,128,.35)';x.stroke();
-  const n=Q.length/9;const step=Math.max(1,Math.ceil(n/60000));const L=[];const lim=-Math.sin((90-S.ang)*Math.PI/180);
+  const n=Q.length/9;const step=Math.max(1,Math.ceil(n/60000));const L=[];const RZ=S.tipo==='res';const lim=-Math.sin((90-(RZ?45:S.ang))*Math.PI/180);
   for(let t=0;t<n;t+=step){const o=t*9;const ux=Q[o+3]-Q[o],uy=Q[o+4]-Q[o+1],uz=Q[o+5]-Q[o+2],vx=Q[o+6]-Q[o],vy=Q[o+7]-Q[o+1],vz=Q[o+8]-Q[o+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
     if((nx-ny)*cs*0+(-nx-ny)*0.5+nz*0.9<-0.05&&nz<0.2)continue;
     const d=(Q[o]+Q[o+3]+Q[o+6])+(Q[o+1]+Q[o+4]+Q[o+7])+(Q[o+2]+Q[o+5]+Q[o+8])*1.2;const sh=Math.max(.25,Math.min(1,.55+.45*(nz*.6+(-nx*.3)+(-ny*.4))));
-    const ov=S.sup&&nz<lim&&Math.min(Q[o+2],Q[o+5],Q[o+8])-z0>0.3;L.push([d,o,sh,ov]);}
+    const ov=(RZ?S.rsup!=='Sem':S.sup)&&nz<lim&&Math.min(Q[o+2],Q[o+5],Q[o+8])-z0>0.3;L.push([d,o,sh,ov]);}
   L.sort((a,b)=>a[0]-b[0]);const acc=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#ff7a1a';
   const hx=acc.startsWith('#')&&acc.length===7?[1,3,5].map(i=>parseInt(acc.slice(i,i+2),16)):[255,122,26];
   for(const [d,o,sh,ov] of L){const a=pj(Q[o],Q[o+1],Q[o+2]),b=pj(Q[o+3],Q[o+4],Q[o+5]),c=pj(Q[o+6],Q[o+7],Q[o+8]);x.beginPath();x.moveTo(ox+a[0]*s,oy+a[1]*s);x.lineTo(ox+b[0]*s,oy+b[1]*s);x.lineTo(ox+c[0]*s,oy+c[1]*s);x.closePath();
@@ -2390,14 +2449,14 @@ function tg(k,title,sub,on){return '<div class="oc-tog"><span class="tx"><b>'+t(
 function ui(){if(!host)return;const R=est();const pc=pclass(S.marca+' '+S.modelo);const pro=isPro(),u=used(),left=Math.max(0,3-u);
   const brands=[...new Set(PR.map(p=>p.marca))];const models=PR.filter(p=>p.marca===S.marca);
   const infCur=S.inf==='o'?'o':(S.inf??pc.inf);const flCur=S.fl??pc.fl;
-  host.innerHTML=headF('Orçamento prévio pelo arquivo','Jogue o STL, 3MF ou OBJ e veja na hora quanto filamento e tempo vai gastar, sem fatiador.',1)+
+  host.innerHTML=headF('Orçamento prévio pelo arquivo','Jogue o STL, 3MF ou OBJ e veja na hora quanto material e tempo vai gastar (filamento ou resina), sem fatiador.',1)+
   '<div class="oc-grid"><section class="card"><label class="oc-drop" id="ocDrop"><span class="oc-ic">📐</span><span style="flex:1"><b>'+(S.name?S.name:t('Escolher arquivo STL, 3MF ou OBJ'))+'</b><small>'+(S.name&&S.G?fmt(S.G.dx,0)+' × '+fmt(S.G.dy,0)+' × '+fmt(S.G.dz,0)+' mm'+(S.colors>1?' · '+S.colors+' '+t('cores'):''):t('Funciona no celular · o arquivo não sai do seu aparelho'))+'</small></span><input id="ocF" type="file" accept=".stl,.3mf,.obj" hidden><span class="btn sec" style="flex:none;padding:9px 14px">'+t(S.name?'Trocar':'Escolher')+'</span></label>'+
   '<div class="oc-vw"><canvas id="ocCv" aria-label="'+t('Prévia da peça na mesa')+'"></canvas>'+(S.G?'<div class="oc-dim">'+t('Azul = onde vai suporte')+'</div>':'')+'<div class="oc-bt"><button type="button" class="oc-chip" data-act="best">⤓ '+t('Deitar na melhor face')+'</button><button type="button" class="oc-chip" data-act="rot">↻ '+t('Girar 90°')+'</button><span class="oc-chip" style="display:inline-flex;align-items:center;gap:6px">'+t('Escala')+' <input class="oc-in" id="ocSc" inputmode="decimal" value="'+S.scale+'">%</span></div></div>'+
-  '<p class="oc-hint">'+t('É uma estimativa para orçamento (não gera arquivo para imprimir). Funciona também para resina.')+'</p></section>'+
-  '<div style="display:flex;flex-direction:column;gap:16px"><section class="card"><h2>'+t('Configuração')+'</h2>'+
-  '<div class="tl-row"><div><label for="ocMa">'+t('Marca')+'</label><select id="ocMa">'+brands.map(b=>'<option'+(b===S.marca?' selected':'')+'>'+b+'</option>').join('')+'</select></div><div><label for="ocMo">'+t('Modelo')+'</label><select id="ocMo">'+models.map(p=>'<option'+(p.modelo===S.modelo?' selected':'')+'>'+p.modelo+'</option>').join('')+'</select></div></div>'+
+  '<p class="oc-hint">'+t('É uma estimativa para orçamento (não gera arquivo para imprimir).')+'</p></section>'+
+  '<div style="display:flex;flex-direction:column;gap:16px"><section class="card"><h2>'+t('Configuração')+'</h2>'+chips('tipo',[['fdm','🧵 Filamento'],['res','🧪 Resina']],S.tipo)+
+  (S.tipo==='res'?resCfg():'<div class="tl-row"><div><label for="ocMa">'+t('Marca')+'</label><select id="ocMa">'+brands.map(b=>'<option'+(b===S.marca?' selected':'')+'>'+b+'</option>').join('')+'</select></div><div><label for="ocMo">'+t('Modelo')+'</label><select id="ocMo">'+models.map(p=>'<option'+(p.modelo===S.modelo?' selected':'')+'>'+p.modelo+'</option>').join('')+'</select></div></div>'+
   '<div class="oc-blue">✨ '+t('Ao escolher o modelo, o app já preenche o preenchimento e a velocidade da 1ª camada com o padrão dessa impressora. Dá para mudar à vontade.')+'</div>'+
-  '<div class="tl-row"><div><label for="ocMt">'+t('Material')+'</label><select id="ocMt">'+Object.keys(DENS).map(m=>'<option'+(m===S.mat?' selected':'')+'>'+m+'</option>').join('')+'</select></div><div><label for="ocBi">'+t('Bico')+'</label><select id="ocBi">'+[0.2,0.4,0.6,0.8].map(b=>'<option value="'+b+'"'+(b==S.bico?' selected':'')+'>'+fmt(b,1)+' mm</option>').join('')+'</select></div></div>'+
+  '<div class="tl-row"><div><label for="ocMt">'+t('Material')+'</label><select id="ocMt">'+Object.keys(DENS).filter(m=>m!=='Resina').map(m=>'<option'+(m===S.mat?' selected':'')+'>'+m+'</option>').join('')+'</select></div><div><label for="ocBi">'+t('Bico')+'</label><select id="ocBi">'+[0.2,0.4,0.6,0.8].map(b=>'<option value="'+b+'"'+(b==S.bico?' selected':'')+'>'+fmt(b,1)+' mm</option>').join('')+'</select></div></div>'+
   (S.mat==='Resina'?tg('sup','Suporte','Suportes da resina entram no volume',S.sup):
   '<div class="oc-sub">'+t('Altura de camada')+'</div>'+chips('layer',[[0.12,'0,12'],[0.16,'0,16'],[0.2,'0,20'],[0.28,'0,28']],S.layer)+
   '<div class="oc-sub">'+t('Preenchimento')+'</div><div class="oc-chips">'+[10,15,20,25,50,100].map(v=>'<button type="button" class="oc-chip'+(String(infCur)===String(v)?' on':'')+'" data-k="inf" data-ov="'+v+'">'+v+'%'+(v===pc.inf?' · '+t('padrão'):'')+'</button>').join('')+'<span class="oc-chip'+(S.inf==='o'?' on':'')+'" style="display:inline-flex;align-items:center;gap:6px">'+t('Outro')+': <input class="oc-in" id="ocInf" inputmode="decimal" placeholder="0–100" value="'+(S.inf==='o'?S.infO:'')+'">%</span></div><div class="oc-hint" style="margin-top:-4px">'+t('Qualquer valor de 0% a 100% (0% = só paredes, ex.: vaso).')+'</div>'+
@@ -2405,11 +2464,11 @@ function ui(){if(!host)return;const R=est();const pc=pclass(S.marca+' '+S.modelo
   tg('sup','Suporte','Automático, só onde precisa (pela inclinação)',S.sup)+
   (S.sup?'<div class="oc-box">'+chips('stype',[['arvore','🌳 Árvore'],['normal','▥ Normal']],S.stype)+'<div class="oc-sub">'+t(S.stype==='arvore'?'Estilo da árvore':'Estilo')+'</div>'+chips('sty',(S.stype==='arvore'?['Orgânica','Fina','Forte','Híbrida']:['Grade','Ajustado']).map(x=>[x,x]),S.sty)+'<div class="oc-sub">'+t('Onde colocar')+'</div>'+chips('where',[['mesa','Só apoiado na mesa'],['todo','Em todo lugar']],S.where)+'<div class="tl-row"><div><label for="ocAn">'+t('Ângulo limite (°)')+'</label><input id="ocAn" inputmode="numeric" value="'+S.ang+'"></div><div><label for="ocZd">'+t('Distância da peça Z (mm)')+'</label><input id="ocZd" inputmode="decimal" value="'+String(S.zd).replace('.',',')+'"></div></div><div class="oc-hint">'+t('Orgânica e Fina gastam menos e soltam fácil · Forte para peças pesadas · Normal para áreas planas grandes')+'</div></div>':'')+
   '<div class="oc-sub">'+t('Brim (aba)')+'</div>'+chips('brim',[['auto','Automático'],['sem','Sem'],['ext','Externo'],['int','Interno'],['ambos','Externo e interno']],S.brim)+
-  (S.colors>1?'<div class="oc-box">🎨 '+S.colors+' '+t('cores reconhecidas no arquivo')+tg('tower','Torre de purga','Entra no cálculo de gramas e tempo',S.tower)+'</div>':''))+'</section>'+
+  (S.colors>1?'<div class="oc-box">🎨 '+S.colors+' '+t('cores reconhecidas no arquivo')+tg('tower','Torre de purga','Entra no cálculo de gramas e tempo',S.tower)+'</div>':'')))+'</section>'+
   '<section class="card oc-resc"><h2>'+t('Estimativa para o orçamento')+'</h2>'+(R?resHTML(R):'<p class="oc-hint">'+t('Escolha um arquivo para ver a estimativa.')+'</p>')+
   '<div class="oc-lim">'+(pro?t('Completo: estimativas ilimitadas'):t('Grátis')+': '+left+' '+t('de 3 estimativas restantes este mês')+' · '+t('Completo: ilimitado'))+'</div></section></div></div>';
   bind();requestAnimationFrame(()=>draw($i('ocCv')));}
-function resHTML(R){if(R.res)return '<div class="oc-kp"><div class="oc-k"><small>'+t('Resina')+'</small><b>'+fmt(R.ml,1)+' ml</b><span>≈ '+fmt(R.g,0)+' g</span></div><div class="oc-k"><small>'+t('Tempo')+'</small><b>'+hm(R.t)+'</b><span>'+R.layers+' '+t('camadas de 0,05')+'</span></div></div><p class="oc-hint">⚠️ '+t('Estimativa. Use estes valores na calculadora de resina.')+'</p><div class="oc-act"><button type="button" class="btn" data-act="gores">🧪 '+t('Abrir calculadora de resina')+'</button><button type="button" class="btn sec" data-act="copy">📋 '+t('Copiar resumo')+'</button></div>';
+function resHTML(R){if(R.res)return resResHTML(R);
   const P=priceOf(R);const pt=R.parts;const bits=[t('peça')+' '+fmt(pt.peca,0)+' g'];if(pt.sup>0.5)bits.push(t('suporte')+' '+fmt(pt.sup,0)+' g');if(pt.brim>0.3)bits.push('brim '+fmt(pt.brim,0)+' g');if(pt.torre>0.3)bits.push(t('torre')+' '+fmt(pt.torre,0)+' g');if(pt.purga>0.3)bits.push(t('purga')+' '+fmt(pt.purga,0)+' g');
   return '<div class="oc-kp"><div class="oc-k"><small>'+t('Filamento')+'</small><b>'+fmt(R.g,0)+' g</b><span>'+bits.join(' + ')+'</span></div><div class="oc-k"><small>'+t('Tempo')+'</small><b>'+hm(R.t)+'</b><span>'+R.layers+' '+t('camadas de')+' '+fmt(S.layer,2)+(R.changes?' · '+R.changes+' '+t('trocas de cor'):'')+'</span></div></div>'+
   '<div class="oc-pr"><span style="flex:1"><small class="oc-hint" style="display:block;margin:0">'+t('Preço sugerido (com sua margem da calculadora)')+'</small><b>'+brlX(P.preco)+'</b></span><span class="oc-hint">'+t('custo')+' '+brlX(P.custo)+'</span></div>'+
@@ -2418,9 +2477,11 @@ function resHTML(R){if(R.res)return '<div class="oc-kp"><div class="oc-k"><small
 const hm=h=>{const m=Math.round(h*60);const d=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return (d?d+'d ':'')+hh+'h '+String(mm).padStart(2,'0')+'min';};
 function bind(){const bk=host.querySelector('.tl-back');if(bk)bk.onclick=()=>window.lxTool&&window.lxTool('hub');const f=$i('ocF'),dr=$i('ocDrop');f.onchange=()=>f.files[0]&&load(f.files[0]);
   ['dragover','dragenter'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.add('over');}));['dragleave','drop'].forEach(e=>dr.addEventListener(e,ev=>{ev.preventDefault();dr.classList.remove('over');}));dr.addEventListener('drop',ev=>{const fl=ev.dataTransfer.files[0];if(fl)load(fl);});
-  host.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{let v=b.dataset.ov;const k=b.dataset.k;if(['layer'].includes(k))v=+v;if(k==='inf')v=+v;S[k]=v;if(k==='stype')S.sty=v==='arvore'?'Orgânica':'Grade';keep();ui();});
+  host.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{let v=b.dataset.ov;const k=b.dataset.k;if(['layer','rl','tilt'].includes(k))v=+v;if(k==='inf')v=+v;S[k]=v;if(k==='stype')S.sty=v==='arvore'?'Orgânica':'Grade';keep();ui();});
   host.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{S[b.dataset.tg]=!(b.getAttribute('aria-checked')==='true');keep();ui();});
   const on=(id,fn)=>{const e=$i(id);if(e)e.onchange=()=>{fn(e.value);keep();ui();};};
+  host.querySelectorAll('[data-rk]').forEach(e=>e.onchange=()=>{const k=e.dataset.rk;const n=nm(e.value);S[k]=e.value.trim()===''||!isFinite(n)||n<0?null:n;keep();ui();});
+  on('ocRMa',v=>{S.rm=v;const m=RS.find(x=>x.marca===v);S.rmo=m?m.modelo:'';['rbl','rexp','rbexp','roff','rlift','rls','rrs'].forEach(k=>S[k]=null);});on('ocRMo',v=>{S.rmo=v;['rbl','rexp','rbexp','roff','rlift','rls','rrs'].forEach(k=>S[k]=null);});on('ocRt',v=>{S.rt=Object.keys(RT).find(x=>t(x)===v)||v;});
   on('ocMa',v=>{S.marca=v;const m=PR.find(p=>p.marca===v);S.modelo=m?m.modelo:'';S.inf=null;S.fl=null;});on('ocMo',v=>{S.modelo=v;S.inf=null;S.fl=null;});on('ocMt',v=>S.mat=v);on('ocBi',v=>S.bico=+v);
   on('ocWa',v=>{const n=Math.round(nm(v));S.walls=n>=0&&n<=20?n:2;});on('ocFl',v=>{const n=nm(v);S.fl=n>0?n:null;});on('ocAn',v=>{const n=nm(v);S.ang=n>=0&&n<=89?n:30;});on('ocZd',v=>{const n=nm(v);S.zd=n>=0?n:0.2;});
   on('ocSc',v=>{const n=nm(v);S.scale=n>0&&n<=2000?n:100;});
@@ -2429,8 +2490,11 @@ function bind(){const bk=host.querySelector('.tl-back');if(bk)bk.onclick=()=>win
 function act(a){const R=est();if(a==='rot'){S.ori=(S.ori+1)%ORI.length;ui();return;}
   if(a==='best'){if(!S.P)return;let best=0,bs=1e18;for(let o=0;o<ORI.length;o++){const G=analyze(orient(S.P,o,S.scale/100),S.ang);const sc=G.supV+G.dz*G.dx*G.dy*0.002-G.foot*0.5;if(sc<bs){bs=sc;best=o;}}S.ori=best;ui();return;}
   if(!R)return;
-  if(a==='copy'){const P=R.res?null:priceOf(R);const txt='📐 '+S.name+'\n'+(R.res?('🧪 '+fmt(R.ml,1)+' ml'):('🧵 '+fmt(R.g,0)+' g ('+S.mat+')'))+'\n⏱️ '+hm(R.t)+(P?'\n💰 '+t('Preço sugerido')+': '+brlX(P.preco):'')+'\n('+t('estimativa')+')';try{navigator.clipboard.writeText(txt);toast(t('Resumo copiado!'));}catch(e){}return;}
+  if(a==='copy'){const P=R.res?priceRes(R):priceOf(R);const txt='📐 '+S.name+'\n'+(R.res?('🧪 '+fmt(R.ml,1)+' ml'):('🧵 '+fmt(R.g,0)+' g ('+S.mat+')'))+'\n⏱️ '+hm(R.t)+(P?'\n💰 '+t('Preço sugerido')+': '+brlX(P.preco):'')+'\n('+t('estimativa')+')';try{navigator.clipboard.writeText(txt);toast(t('Resumo copiado!'));}catch(e){}return;}
   if(a==='gores'){try{setMode('res')}catch(e){}return;}
+  if(a==='calc'&&R.res){try{const rm=$i('r_marca'),rmo=$i('r_modelo');if(rm&&RS.some(x=>x.marca===S.rm&&x.modelo===S.rmo)){rm.value=S.rm;rm.dispatchEvent(new Event('change'));rmo.value=S.rmo;rmo.dispatchEvent(new Event('change'));}
+      const v=$i('r_vol');if(v)v.value=String(Math.round(R.ml*10)/10).replace('.',',');const tm=Math.round(R.t*60);const d=Math.floor(tm/1440),h=Math.floor(tm%1440/60),m=tm%60;if(typeof TP!=='undefined'&&TP.rd){TP.rd.set(Math.min(30,d));TP.rh.set(h);TP.rm.set(m);}
+      setMode('res');calc();toast(t('Resina e tempo levados para a calculadora de resina'));}catch(e){console.error(e);toast(t('Não foi possível levar os valores'));}return;}
   if(a==='calc'){try{const p0=st.fils&&st.fils[0]?st.fils[0].p:'';st.fils=[{n:S.name.replace(/\.(stl|3mf|obj)$/i,''),p:p0,g:String(Math.round(R.g))}];renderFils();
       const tm=Math.round(R.t*60);const d=Math.floor(tm/1440),h=Math.floor(tm%1440/60),m=tm%60;if(typeof TP!=='undefined'){TP.d&&TP.d.set(Math.min(30,d));TP.h&&TP.h.set(h);TP.m&&TP.m.set(m);}else{st.d=d;st.h=h;st.m=m;}
       const pm=PR.find(p=>p.marca===S.marca&&p.modelo===S.modelo);if(pm){const ma=$i('marca');ma.value=S.marca;ma.dispatchEvent(new Event('change'));const mo=$i('modelo');mo.value=S.modelo;mo.dispatchEvent(new Event('change'));}
