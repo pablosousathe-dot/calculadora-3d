@@ -1,0 +1,35 @@
+name: Teste do conversor no OrcaSlicer
+on:
+  push:
+    branches: [teste-conversor]
+  workflow_dispatch:
+jobs:
+  fatiar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar OrcaSlicer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libfuse2t64 libwebkit2gtk-4.1-0 libgstreamer-plugins-base1.0-0 >/dev/null || true
+          gh release download -R OrcaSlicer/OrcaSlicer --pattern '*Linux*Ubuntu2404*.AppImage' -O orca.AppImage || gh release download -R OrcaSlicer/OrcaSlicer --pattern '*Linux*.AppImage' -O orca.AppImage
+          chmod +x orca.AppImage && ./orca.AppImage --appimage-extract >/dev/null && ls squashfs-root | head
+          gh release view -R OrcaSlicer/OrcaSlicer --json tagName -q .tagName
+      - name: Fatiar amostras
+        run: |
+          mkdir -p saida; ok=0; total=0
+          for f in amostras/*.3mf; do
+            total=$((total+1)); n=$(basename "$f" .3mf); mkdir -p "saida/$n"
+            echo "===== $n"
+            timeout 600 xvfb-run -a ./squashfs-root/AppRun --slice 0 --debug 3 --outputdir "saida/$n" "$f" > "saida/$n/log.txt" 2>&1; rc=$?
+            echo "rc=$rc"; tail -n 40 "saida/$n/log.txt"; ls -la "saida/$n"
+            if ls saida/$n/*.gcode >/dev/null 2>&1 || ls saida/$n/*.3mf >/dev/null 2>&1; then ok=$((ok+1)); fi
+            for g in saida/$n/*.gcode; do [ -f "$g" ] && { grep -m5 -E "^; (filament_settings_id|printer_settings_id|print_settings_id|layer_height) =" "$g"; grep -c "^T[0-9]" "$g" | sed 's/^/trocas: /'; }; done
+          done
+          echo "RESULTADO: $ok de $total fatiados"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saida
+          path: saida
