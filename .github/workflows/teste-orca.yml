@@ -25,7 +25,7 @@ jobs:
           for f in amostras/*.3mf; do
             total=$((total+1)); n=$(basename "$f" .3mf); mkdir -p "saida/$n"
             echo "===== $n"
-            timeout 600 xvfb-run -a ./squashfs-root/AppRun --slice 0 --debug 3 --outputdir "saida/$n" "$f" > "saida/$n/log.txt" 2>&1; rc=$?
+            EXTRA=""; if ! unzip -l "$f" | grep -q project_settings; then EXTRA="--load-settings perfil/maquina.json;perfil/processo.json --load-filaments perfil/filamento.json"; fi; timeout 600 xvfb-run -a ./squashfs-root/AppRun --slice 0 --debug 3 $EXTRA --outputdir "saida/$n" "$f" > "saida/$n/log.txt" 2>&1; rc=$?
             echo "rc=$rc"; tail -n 40 "saida/$n/log.txt"; ls -la "saida/$n"; cat "saida/$n/result.json" 2>/dev/null; L=$(ls -t ~/.config/OrcaSlicer/log/* 2>/dev/null | head -1); [ -n "$L" ] && grep -iE "error|warn|fail|object|plate|printable|outside|invalid" "$L" | tail -n 60
             if ls saida/$n/*.gcode >/dev/null 2>&1 || ls saida/$n/*.3mf >/dev/null 2>&1; then ok=$((ok+1)); fi
             for g in saida/$n/*.gcode; do [ -f "$g" ] && { grep -m5 -E "^; (filament_settings_id|printer_settings_id|print_settings_id|layer_height) =" "$g"; grep -c "^T[0-9]" "$g" | sed 's/^/trocas: /'; }; done
