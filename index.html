@@ -2000,7 +2000,7 @@ $('keyAct').onclick=async()=>{const k=$('keyIn').value.trim();if(!k){$('keyMsg')
 $('keyDel').onclick=()=>{if(!ls('calc3d.key'))return;ls('calc3d.key',null);$('keyMsg').textContent='Chave removida deste aparelho.';$('keyMsg').className='keymsg';refresh();};
 /* ======= PLANOS – preços vêm do precos.json publicado pelo gerador ======= */
 const PR_FILE='https://pablosousathe-dot.github.io/calculadora-3d/precos.json';
-const PR_DEF={promo:{ativa:true,titulo:'🔥 Promoção de lançamento – tempo limitado',ate:''},teste:7,obs:'',
+const PR_DEF={promo:{ativa:true,titulo:'🚀 Preço de lançamento',ate:'2027-02-01'},teste:7,obs:'',
   planos:[{id:'m1',nome:'Mensal',meses:1,de:20,por:10},{id:'m6',nome:'Semestral',meses:6,de:120,por:57},{id:'m12',nome:'Anual',meses:12,de:240,por:108}],
   conv:{nome:'Só Conversor',meses:1,de:9.9,por:4.9,on:true},indique:{on:true,voce:30,amigo:7}};
 let PR=PR_DEF;try{const c=JSON.parse(ls('calc3d.precos')||'null');if(c&&Array.isArray(c.planos))PR=c;}catch(e){}
@@ -2009,24 +2009,24 @@ const promoOn=()=>!!(PR.promo&&PR.promo.ativa&&(!PR.promo.ate||hoje()<=PR.promo.
 const precoEf=p=>promoOn()?p.por:(PR.promo&&PR.promo.ativa&&p.de>0?p.de:p.por);   /* promo vencida: volta pro "de" */
 function planos(){const PL=(PR.planos||[]).filter(p=>p.on!==false&&p.por>0),pro=promoOn();
   const base=PL.length?Math.max(...PL.map(p=>precoEf(p)/p.meses)):0;const best=PL.reduce((a,p)=>!a||precoEf(p)/p.meses<precoEf(a)/a.meses?p:a,null);
-  $('planBanner').innerHTML=pro?`<div class="promo">${esc(PR.promo.titulo||'🔥 Promoção por tempo limitado')}${PR.promo.ate?` <small>• até ${fmtD(PR.promo.ate)}</small>`:''}</div>`:'';
+  $('planBanner').innerHTML=pro?`<div class="promo">${esc(PR.promo.titulo||'🚀 Preço de lançamento')}${PR.promo.ate?` <small>• até ${fmtD(PR.promo.ate)}</small>`:''}</div>`:'';
   const m1=PL.find(p=>p.meses===1)||PL[0];const baseDe=m1?m1.de/m1.meses:0,basePor=m1?precoEf(m1)/m1.meses:0;
   const lanc=pro&&baseDe>basePor?Math.round((1-basePor/baseDe)*100):0;
-  $('plans').innerHTML=PL.map(p=>{const ef=precoEf(p),pm=ef/p.meses,per=basePor>0&&p.meses>1?Math.round((1-pm/basePor)*100):0,deMes=pro&&baseDe>0?baseDe:0,eco=(deMes||basePor)*p.meses-ef;
-    return `<div class="plan${p===best&&PL.length>1?' best':''}">${lanc?`<span class="ptag red">-${lanc}% lançamento</span>`:p===best&&PL.length>1&&per>0?`<span class="ptag">Mais vantajoso</span>`:''}<div class="pl-n">${esc(p.nome)}</div>
-      ${deMes>pm?`<div class="pl-de">de <s>${R$(deMes)}</s> por</div>`:''}<div class="pl-p">${R$(pm)}<small>/mês</small></div>
+  $('plans').innerHTML=PL.map(p=>{const ef=precoEf(p),pm=ef/p.meses,per=basePor>0&&p.meses>1?Math.round((1-pm/basePor)*100):0,deMes=pro&&baseDe>0?baseDe:0,eco=basePor*p.meses-ef;
+    return `<div class="plan${p===best&&PL.length>1?' best':''}">${lanc?`<span class="ptag red">🚀 Lançamento</span>`:p===best&&PL.length>1&&per>0?`<span class="ptag">Mais vantajoso</span>`:''}<div class="pl-n">${esc(p.nome)}</div>
+      <div class="pl-p">${R$(pm)}<small>/mês</small></div>${pro&&p.de>ef?`<div class="pl-de">Depois do lançamento${PR.promo.ate?' ('+fmtD(PR.promo.ate)+')':''}: ${R$(p.de)}${p.meses>1?` (${R$(p.de/p.meses)}/mês)`:'/mês'}</div>`:''}
       ${per>0?`<div class="pl-x">+ ${per}% off por ser ${esc(p.nome.toLowerCase())}</div>`:''}
       <div class="pl-t">${p.meses>1?`${R$(ef)} a cada ${p.meses} meses`:'cobrado todo mês'}${eco>0.01?` • economiza ${R$(eco)}`:''}</div>
       <a class="btn" target="_blank" rel="noopener" data-plan="${p.id}">Quero o ${esc(p.nome.toLowerCase())}</a></div>`;}).join('')+
     (PR.teste>0?`<div class="plan trial"><div class="pl-n">Teste grátis</div><div class="pl-p">${PR.teste} dias</div><div class="pl-t">Para conhecer tudo antes de assinar</div><a class="btn sec" target="_blank" rel="noopener" data-plan="teste">Quero testar</a></div>`:'');
-  const CV=PR.conv||PR_DEF.conv;$('planConv').innerHTML=CV&&CV.on!==false&&CV.por>0?`<div class="plan pconv"><div><div class="pl-n">🔁 Só o Conversor 3MF</div><div class="pl-t">Conversões ilimitadas para a sua impressora (sem as outras ferramentas do Completo)</div></div><div class="pl-p">${pro&&CV.de>CV.por?`<small><s>${R$(CV.de)}</s></small> `:''}${R$(promoOn()?CV.por:(CV.de>0?CV.de:CV.por))}<small>/mês</small></div><a class="btn sec" target="_blank" rel="noopener" data-plan="conv">Quero só o conversor</a></div>`:'';
+  const CV=PR.conv||PR_DEF.conv;$('planConv').innerHTML=CV&&CV.on!==false&&CV.por>0?`<div class="plan pconv"><div><div class="pl-n">🔁 Só o Conversor 3MF</div><div class="pl-t">Conversões ilimitadas para a sua impressora (sem as outras ferramentas do Completo)</div></div><div class="pl-p">${R$(promoOn()?CV.por:(CV.de>0?CV.de:CV.por))}<small>/mês</small>${pro&&CV.de>CV.por?`<small style="display:block;font-size:11px;font-weight:500">depois do lançamento: ${R$(CV.de)}/mês</small>`:''}</div><a class="btn sec" target="_blank" rel="noopener" data-plan="conv">Quero só o conversor</a></div>`:'';
   const IN=PR.indique||PR_DEF.indique;const ic=$('indCard');if(ic){ic.hidden=!(IN&&IN.on!==false&&(IN.voce>0||IN.amigo>0));$('indCode').textContent=INDC;
     if(IN)$('indTx').innerHTML=`Passe seu código para um amigo. Quando ele assinar com o seu código${IN.amigo>0?`, ele ganha <b>${IN.amigo} dias</b> a mais`:''}${IN.voce>0?` e você ganha <b>${IN.voce} dias</b> grátis`:''}.`;}
   $('planObs').innerHTML=PR.obs?'⭐ '+esc(PR.obs):'';
   $('planTrialHint').innerHTML=PR.teste>0?`🎁 Teste grátis de ${PR.teste} dias, <b>sem cartão e sem compromisso</b>. Quando acaba, o app volta sozinho para o grátis. A <b>calculadora é grátis para sempre</b>, sem cadastro. • `:'🆓 A <b>calculadora é grátis para sempre</b>, sem cadastro. • ';
   planLinks();}
 function planLinks(){document.querySelectorAll('#planCard [data-plan]').forEach(a=>{const p=(PR.planos||[]).find(x=>x.id===a.dataset.plan);const n=nick();const ind=String(($('indIn')||{}).value||'').trim().toUpperCase();
-  const msg=(a.dataset.plan==='conv'?`Olá, Pablo! Quero o plano Só Conversor 3MF do Lucra3D (${R$(promoOn()?(PR.conv||PR_DEF.conv).por:((PR.conv||PR_DEF.conv).de||(PR.conv||PR_DEF.conv).por))} por mês).`:p?`Olá, Pablo! Quero assinar o Lucra3D Completo – plano ${p.nome} (${R$(precoEf(p))}${promoOn()&&p.de>p.por?', promoção':''}).`:`Olá, Pablo! Quero o teste grátis de ${PR.teste} dias do Lucra3D Completo.`)+(n?'\nNome/apelido: '+n:'')+ctLine()+(ind?'\nIndicado por: '+ind:'')+'\nCódigo do meu aparelho ('+TYPES[t][1]+'): '+DEV;
+  const msg=(a.dataset.plan==='conv'?`Olá, Pablo! Quero o plano Só Conversor 3MF do Lucra3D (${R$(promoOn()?(PR.conv||PR_DEF.conv).por:((PR.conv||PR_DEF.conv).de||(PR.conv||PR_DEF.conv).por))} por mês).`:p?`Olá, Pablo! Quero assinar o Lucra3D Completo – plano ${p.nome} (${R$(precoEf(p))}${promoOn()&&p.de>p.por?', preço de lançamento':''}).`:`Olá, Pablo! Quero o teste grátis de ${PR.teste} dias do Lucra3D Completo.`)+(n?'\nNome/apelido: '+n:'')+ctLine()+(ind?'\nIndicado por: '+ind:'')+'\nCódigo do meu aparelho ('+TYPES[t][1]+'): '+DEV;
   a.href='https://wa.me/5586988477452?text='+encodeURIComponent(msg);});}
 async function precosOnline(){try{const r=await fetch(PR_FILE+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j&&Array.isArray(j.planos)&&j.planos.length){PR=j;ls('calc3d.precos',JSON.stringify(j));planos();}}catch(e){}}
@@ -2062,10 +2062,10 @@ function promoPop(force){
   const d=document.createElement('div');d.id='promoPop';d.className='pmodal ppop';d.setAttribute('data-notr','');
   d.innerHTML=`<div class="ppbox" role="dialog" aria-label="Promoção Lucra3D Completo">
    <button type="button" class="ppx" aria-label="Fechar">✕</button>
-   <div class="pphead">${off?`<span class="ppbadge">🔥 -${off}% LANÇAMENTO</span>`:''}<div class="ppt">Lucra3D <b>Completo</b></div>
+   <div class="pphead">${off?`<span class="ppbadge">🚀 PREÇO DE LANÇAMENTO</span>`:''}<div class="ppt">Lucra3D <b>Completo</b></div>
     <div class="pps">Calcular é só o começo. Organize <b>todo o seu negócio de impressão 3D</b> num lugar só.</div>
-    <div class="pppr">${off?`<span class="ppde">de <s>${R$(m1.de)}</s></span>`:''}<span class="ppval">${R$(ef)}</span><span class="ppmes">/mês</span></div>
-    ${pro&&PR.promo.ate?`<div class="ppate">⏰ Promoção válida até ${fmtD(PR.promo.ate)}</div>`:pro?`<div class="ppate">⏰ Preço de lançamento por tempo limitado</div>`:''}</div>
+    <div class="pppr"><span class="ppval">${R$(ef)}</span><span class="ppmes">/mês</span></div>
+    ${off?`<div class="ppate">🚀 Preço de lançamento${PR.promo.ate?' até '+fmtD(PR.promo.ate):''}. Depois: ${R$(m1.de)}/mês.</div>`:''}</div>
    <div class="pphint">📋 Tudo o que vem no Completo (${F.filter(x=>!x[1]).length} recursos a mais) • role a lista 👇</div><div class="ppcmpw"><table class="ppcmp"><thead><tr><th></th><th>Grátis</th><th class="c">Completo</th></tr></thead><tbody>
     ${F.map(([n,g])=>`<tr><td>${n}</td><td>${g?'✅':'🔒'}</td><td class="c">✅</td></tr>`).join('')}</tbody></table></div>
    <div class="ppplans">${PL.map(p=>`<div><b>${esc(p.nome)}</b><span>${R$(precoEf(p))}</span>${p.meses>1?`<small>${R$(precoEf(p)/p.meses)}/mês</small>`:''}</div>`).join('')}</div>
@@ -2221,9 +2221,9 @@ function maisCard(){['modeFdm','modeRes'].forEach(id=>{const M=$(id);if(!M)retur
     ['📋','#1c7ed6','Pedidos e clientes','Prazos, pagamentos e mensagens prontas'],['💸','#2b8a3e','PIX automático','Orçamento já sai com QR Code para pagar'],
     ['🔗','#2b8a3e','Catálogo com link','Vitrine, PDF, posts e stories'],['🎨','#7048e8','Com a sua cara','Tema preto, ícones 3D, sua logo e fundo']];
   c=document.createElement('section');c.className='card maiscard';c.setAttribute('data-notr','');
-  c.innerHTML=`<div class="mchead">${off?`<span class="ppbadge">🔥 -${off}% LANÇAMENTO</span>`:''}<div class="mct">⭐ Lucra3D <b>Completo</b></div><div class="mcs">A calculadora mostra o preço. O Completo organiza <b>todo o seu negócio</b>.</div></div>
+  c.innerHTML=`<div class="mchead">${off?`<span class="ppbadge">🚀 PREÇO DE LANÇAMENTO</span>`:''}<div class="mct">⭐ Lucra3D <b>Completo</b></div><div class="mcs">A calculadora mostra o preço. O Completo organiza <b>todo o seu negócio</b>.</div></div>
    <div class="mcgrid">${F.map(([i,co,t,d])=>`<div class="mcf"><i style="--c:${co}">${i}</i><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>
-   <div class="mcfoot">${m1?`<div class="mcpr">${off?`<s>${R$(m1.de)}</s> `:''}<b>${R$(ef)}</b><span>/mês</span></div>`:''}
+   <div class="mcfoot">${m1?`<div class="mcpr"><b>${R$(ef)}</b><span>/mês</span>${off?`<small style="display:block;font-size:11px;opacity:.8">lançamento · depois ${R$(m1.de)}/mês</small>`:''}</div>`:''}
     <div class="mcbtns"><button type="button" class="btn mcgo">⭐ Quero o Completo</button>${PR.teste>0?`<button type="button" class="btn sec mctry">🎁 Testar ${PR.teste} dias grátis</button>`:''}</div>
     <button type="button" class="mcall">Ver tudo o que vem no Completo →</button></div>`;
   main.appendChild(c);
